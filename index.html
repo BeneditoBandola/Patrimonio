@@ -208,7 +208,7 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs text-slate-400 mb-1">Usuário do GitHub</label>
-          <input type="text" id="cfgOwner" placeholder="Ex: seu-usuario" class="input-dark w-full rounded-xl px-3 py-2 text-sm" />
+          <input type="text" id="cfgOwner" placeholder="Ex: BeneditoBandola" class="input-dark w-full rounded-xl px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Nome do Repositório</label>
@@ -239,10 +239,15 @@
         <button onclick="fecharModal('modalCorretoras')" class="text-slate-400 hover:text-white text-xl">&times;</button>
       </div>
 
-      <form onsubmit="adicionarCorretora(event)" class="flex gap-2">
-        <input type="text" id="novaCorretoraNome" required placeholder="Nova corretora ou fonte..." class="input-dark flex-1 rounded-xl px-3 py-2 text-sm" />
-        <input type="color" id="novaCorretoraCor" value="#3b82f6" class="h-10 w-12 rounded-xl bg-transparent border border-slate-700 cursor-pointer p-1" />
-        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Adicionar</button>
+      <form onsubmit="adicionarCorretora(event)" class="space-y-2.5">
+        <div class="flex gap-2">
+          <input type="text" id="novaCorretoraNome" required placeholder="Nome da corretora ou fonte..." class="input-dark flex-1 rounded-xl px-3 py-2 text-sm" />
+          <input type="color" id="novaCorretoraCor" value="#3b82f6" title="Cor de destaque" class="h-10 w-12 rounded-xl bg-transparent border border-slate-700 cursor-pointer p-1" />
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="novaCorretoraIcone" placeholder="Nome do arquivo na raiz (ex: logo btg.png)" class="input-dark flex-1 rounded-xl px-3 py-2 text-xs" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Adicionar</button>
+        </div>
       </form>
 
       <ul id="listaCorretorasModal" class="space-y-2 max-h-60 overflow-y-auto"></ul>
@@ -254,13 +259,22 @@
   </div>
 
   <script>
+    const ICONES_PADRAO_MAP = {
+      xp: 'logo xp.jpg',
+      nubank: 'logotipo nubank.png',
+      nubank_turbo: 'logo caixinha turbo.jpg',
+      c6: 'logo c6.png',
+      rico: 'logo rico.png',
+      cripto: 'logocripto.png'
+    };
+
     const CORRETORAS_PADRAO = [
-      { id: 'xp', nome: 'XP Investimentos', cor: '#eab308' },
-      { id: 'nubank', nome: 'Nubank', cor: '#a855f7' },
-      { id: 'nubank_turbo', nome: 'Nubank Caixinha Turbo', cor: '#ec4899' },
-      { id: 'c6', nome: 'C6 Bank', cor: '#94a3b8' },
-      { id: 'rico', nome: 'Rico', cor: '#f97316' },
-      { id: 'cripto', nome: 'Cripto', cor: '#10b981' }
+      { id: 'xp', nome: 'XP Investimentos', cor: '#eab308', icone: 'logo xp.jpg' },
+      { id: 'nubank', nome: 'Nubank', cor: '#a855f7', icone: 'logotipo nubank.png' },
+      { id: 'nubank_turbo', nome: 'Nubank Caixinha Turbo', cor: '#ec4899', icone: 'logo caixinha turbo.jpg' },
+      { id: 'c6', nome: 'C6 Bank', cor: '#94a3b8', icone: 'logo c6.png' },
+      { id: 'rico', nome: 'Rico', cor: '#f97316', icone: 'logo rico.png' },
+      { id: 'cripto', nome: 'Cripto', cor: '#10b981', icone: 'logocripto.png' }
     ];
 
     let configGH = {
@@ -278,6 +292,31 @@
     };
 
     let chartInstance = null;
+
+    // Padroniza exatamente o mesmo tamanho quadrado para todos os logos
+    function renderizarBadgeIcone(corr, tamanhoClass = 'w-8 h-8') {
+      const inicial = (corr.nome || '?').charAt(0).toUpperCase();
+      const arquivoIcone = corr.icone || ICONES_PADRAO_MAP[corr.id] || '';
+
+      if (arquivoIcone) {
+        const srcSeguro = encodeURI(arquivoIcone);
+        return `
+          <div class="${tamanhoClass} min-w-[2rem] min-h-[2rem] rounded-lg overflow-hidden shrink-0 flex items-center justify-center bg-white/5 border border-slate-700/80 relative">
+            <img src="${srcSeguro}" alt="${corr.nome}" class="w-full h-full object-cover"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <span style="display:none; background-color:${corr.cor}22; color:${corr.cor};" class="w-full h-full items-center justify-center text-xs font-bold">
+              ${inicial}
+            </span>
+          </div>
+        `;
+      }
+      return `
+        <div style="background-color:${corr.cor}22; color:${corr.cor}; border-color:${corr.cor}44;"
+             class="${tamanhoClass} min-w-[2rem] min-h-[2rem] rounded-lg shrink-0 flex items-center justify-center text-xs font-bold border">
+          ${inicial}
+        </div>
+      `;
+    }
 
     function abrirModal(id) {
       const el = document.getElementById(id);
@@ -313,7 +352,6 @@
       carregarDoGitHub();
     }
 
-    // Codificação UTF-8 segura para Base64 exigida pela GitHub API
     function codificarBase64UTF8(str) {
       const bytes = new TextEncoder().encode(str);
       let bin = '';
@@ -362,9 +400,13 @@
         const conteudoTexto = decodificarBase64UTF8(data.content);
         const json = JSON.parse(conteudoTexto);
 
+        const listaCorretoras = Array.isArray(json.corretoras) && json.corretoras.length > 0
+          ? json.corretoras.map(c => ({ ...c, icone: c.icone || ICONES_PADRAO_MAP[c.id] || '' }))
+          : [...CORRETORAS_PADRAO];
+
         estado = {
           versao: json.versao || 1,
-          corretoras: Array.isArray(json.corretoras) && json.corretoras.length > 0 ? json.corretoras : [...CORRETORAS_PADRAO],
+          corretoras: listaCorretoras,
           lancamentos: Array.isArray(json.lancamentos) ? json.lancamentos : []
         };
 
@@ -624,11 +666,11 @@
         card.className = 'card-dark rounded-xl p-4 cursor-pointer hover:border-slate-600 transition';
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${c.cor}"></span>
-              <span class="text-xs font-semibold text-slate-300 truncate">${c.nome}</span>
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${renderizarBadgeIcone(c, 'w-8 h-8')}
+              <span class="text-xs font-semibold text-slate-200 truncate" title="${c.nome}">${c.nome}</span>
             </div>
-            <span class="text-[11px] text-slate-500">${pct}%</span>
+            <span class="text-[11px] text-slate-500 font-medium">${pct}%</span>
           </div>
           <p class="text-base sm:text-lg font-bold text-white mt-3">${formatarMoeda(saldo)}</p>
         `;
@@ -723,8 +765,8 @@
           <tr class="hover:bg-slate-800/30 transition">
             <td class="py-3 px-3 text-slate-300 whitespace-nowrap">${formatarDataBR(item.data)}</td>
             <td class="py-3 px-3 whitespace-nowrap">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full" style="background-color: ${corr.cor}"></span>
+              <div class="flex items-center gap-2.5">
+                ${renderizarBadgeIcone(corr, 'w-7 h-7')}
                 <span class="font-medium text-slate-200">${corr.nome}</span>
               </div>
             </td>
@@ -746,27 +788,35 @@
 
     function renderizarListaModalCorretoras() {
       const ul = document.getElementById('listaCorretorasModal');
-      ul.innerHTML = estado.corretoras.map(c => `
-        <li class="flex items-center justify-between bg-slate-900/80 px-3.5 py-2.5 rounded-xl border border-slate-800">
-          <div class="flex items-center gap-2.5">
-            <span class="w-3 h-3 rounded-full" style="background-color: ${c.cor}"></span>
-            <span class="text-sm font-medium text-white">${c.nome}</span>
-          </div>
-          <button onclick="removerCorretora('${c.id}')" class="text-xs text-red-400 hover:text-red-300">Remover</button>
-        </li>
-      `).join('');
+      ul.innerHTML = estado.corretoras.map(c => {
+        const iconeAtual = c.icone || ICONES_PADRAO_MAP[c.id] || '';
+        return `
+          <li class="flex items-center justify-between bg-slate-900/80 px-3.5 py-2.5 rounded-xl border border-slate-800">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${renderizarBadgeIcone(c, 'w-8 h-8')}
+              <div class="truncate">
+                <p class="text-sm font-medium text-white truncate">${c.nome}</p>
+                <p class="text-[11px] text-slate-500 truncate">${iconeAtual || 'Sem ícone (usando inicial)'}</p>
+              </div>
+            </div>
+            <button onclick="removerCorretora('${c.id}')" class="text-xs text-red-400 hover:text-red-300 ml-2 shrink-0">Remover</button>
+          </li>
+        `;
+      }).join('');
     }
 
     async function adicionarCorretora(e) {
       e.preventDefault();
       const nomeInput = document.getElementById('novaCorretoraNome');
       const corInput = document.getElementById('novaCorretoraCor');
+      const iconeInput = document.getElementById('novaCorretoraIcone');
       const nome = nomeInput.value.trim();
+      const icone = iconeInput.value.trim();
       if (!nome) return;
 
       const backup = JSON.parse(JSON.stringify(estado.corretoras));
       const id = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString().slice(-4);
-      estado.corretoras.push({ id, nome, cor: corInput.value });
+      estado.corretoras.push({ id, nome, cor: corInput.value, icone });
 
       const ok = await salvarNoGitHub(`Adiciona fonte/corretora: ${nome}`);
       if (!ok) {
@@ -775,6 +825,7 @@
       }
 
       nomeInput.value = '';
+      iconeInput.value = '';
       renderizarListaModalCorretoras();
       renderizarTudo();
     }
