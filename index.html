@@ -91,10 +91,22 @@
           </button>
         </div>
       </div>
+
+      <!-- Barra de Abas -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100 flex items-center gap-2 overflow-x-auto">
+        <button id="abaBtnVisaoGeral" onclick="trocarAba('visao_geral')"
+                class="py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-slate-900 text-slate-900 whitespace-nowrap transition">
+          Visão Geral
+        </button>
+        <button id="abaBtnDetalhes" onclick="trocarAba('detalhes_individuais')"
+                class="py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+          Detalhes Individuais
+        </button>
+      </div>
     </header>
 
-    <!-- Conteúdo Principal -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- ABA 1: VISÃO GERAL -->
+    <main id="abaConteudoVisaoGeral" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
       <!-- Indicadores Principais com Comparativo -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -277,6 +289,69 @@
         </div>
       </section>
     </main>
+
+    <!-- ABA 2: DETALHES INDIVIDUAIS -->
+    <main id="abaConteudoDetalhes" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- Crescimento ou Decréscimo por Corretora -->
+      <section class="card-formal rounded-xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Crescimento ou Decréscimo por Corretora</h2>
+            <p class="text-xs text-slate-500">Acompanhe a evolução individual de cada instituição ao longo do tempo</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-slate-600">Corretora:</label>
+            <select id="selectCorretoraDetalhe" onchange="renderizarDetalhesCorretora()" class="input-formal rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold"></select>
+          </div>
+        </div>
+
+        <div id="resumoCorretoraSelecionada" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Preenchido via JS -->
+        </div>
+
+        <div class="relative h-64 w-full flex items-center justify-center bg-slate-50/60 rounded-xl p-3 border border-slate-100">
+          <canvas id="graficoCorretoraIndividual"></canvas>
+          <p id="msgSemDadosCorretora" class="text-xs text-slate-400 hidden">Sem lançamentos registrados para esta corretora</p>
+        </div>
+      </section>
+
+      <!-- Cada Lançamento como Página / Ficha Individual -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Lista de Lançamentos -->
+        <div class="lg:col-span-5 card-formal rounded-xl p-6 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Lançamentos Individuais</h3>
+              <p class="text-xs text-slate-500">Clique em um lançamento para abrir os detalhes</p>
+            </div>
+            <select id="filtroListaIndividual" onchange="renderizarListaLancamentosIndividuais()" class="input-formal rounded-lg px-2.5 py-1.5 text-xs font-medium">
+              <option value="TODAS">Todas</option>
+            </select>
+          </div>
+
+          <div id="listaCardsLancamentos" class="space-y-2.5 max-h-[32rem] overflow-y-auto pr-1">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+        <!-- Página de Detalhes do Lançamento Selecionado -->
+        <div class="lg:col-span-7 card-formal rounded-xl p-6">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Detalhes Individuais</span>
+              <h3 id="tituloPaginaLancamento" class="text-lg font-bold text-slate-900">Selecione um lançamento</h3>
+            </div>
+            <span id="badgeTipoDetalhe" class="text-xs font-semibold text-slate-500">-</span>
+          </div>
+
+          <div id="conteudoPaginaLancamento" class="text-sm text-slate-600 py-10 text-center">
+            Escolha qualquer lançamento na coluna ao lado para visualizar a ficha completa, o comparativo com o saldo anterior e a composição detalhada.
+          </div>
+        </div>
+      </section>
+
+    </main>
   </div>
 
   <!-- Modal Configuração GitHub -->
@@ -365,6 +440,39 @@
     const SENHA_ACESSO = '130636';
     const CONFIG_CACHE_KEY = 'patrimonio_gh_meta_v1';
 
+    let abaAtiva = 'visao_geral';
+    let lancamentoSelecionadoId = null;
+
+    function trocarAba(novaAba) {
+      abaAtiva = novaAba;
+      const btnGeral = document.getElementById('abaBtnVisaoGeral');
+      const btnDet = document.getElementById('abaBtnDetalhes');
+      const contGeral = document.getElementById('abaConteudoVisaoGeral');
+      const contDet = document.getElementById('abaConteudoDetalhes');
+
+      if (novaAba === 'visao_geral') {
+        btnGeral.className = 'py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-slate-900 text-slate-900 whitespace-nowrap transition';
+        btnDet.className = 'py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition';
+        contGeral.classList.remove('hidden');
+        contDet.classList.add('hidden');
+      } else {
+        btnDet.className = 'py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-slate-900 text-slate-900 whitespace-nowrap transition';
+        btnGeral.className = 'py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition';
+        contGeral.classList.add('hidden');
+        contDet.classList.remove('hidden');
+        renderizarAbaDetalhesIndividuais();
+      }
+    }
+
+    function abrirDetalheLancamentoIndividual(id) {
+      lancamentoSelecionadoId = id;
+      if (abaAtiva !== 'detalhes_individuais') {
+        trocarAba('detalhes_individuais');
+      } else {
+        renderizarAbaDetalhesIndividuais();
+      }
+    }
+
     function verificarSenha(e) {
       e.preventDefault();
       const digitada = document.getElementById('inputSenhaAcesso').value.trim();
@@ -440,6 +548,7 @@
     };
 
     let chartInstance = null;
+    let chartCorretoraInstance = null;
 
     function preencherOpcoesLogos() {
       const select = document.getElementById('selectLogoExistente');
@@ -1013,7 +1122,6 @@
         }
       }
 
-      // Proteção contra redução acidental de saldo na corretora
       const { saldoBase, novoSaldo, diff } = calcularNovoSaldoDaFonte(corretoraId, tipo, valor, dataISO);
       if (novoSaldo < saldoBase && saldoBase > 0) {
         const nomeCorr = estado.corretoras.find(c => c.id === corretoraId)?.nome || 'esta fonte';
@@ -1031,8 +1139,9 @@
       }
 
       const backupAnterior = JSON.parse(JSON.stringify(estado.lancamentos));
+      const novoId = 'tx_' + Date.now();
       const novoRegistro = {
-        id: 'tx_' + Date.now(),
+        id: novoId,
         corretoraId,
         tipo,
         valor,
@@ -1045,6 +1154,7 @@
       }
 
       estado.lancamentos.push(novoRegistro);
+      lancamentoSelecionadoId = novoId;
 
       const ok = await salvarNoGitHub(`Registro (${tipo}) em ${dataBR}`);
       if (!ok) {
@@ -1064,6 +1174,9 @@
       if (!confirm('Deseja excluir este registro do arquivo JSON no GitHub?')) return;
       const backupAnterior = JSON.parse(JSON.stringify(estado.lancamentos));
       estado.lancamentos = estado.lancamentos.filter(l => l.id !== id);
+      if (lancamentoSelecionadoId === id) {
+        lancamentoSelecionadoId = null;
+      }
 
       const ok = await salvarNoGitHub(`Remove registro ${id}`);
       if (!ok) {
@@ -1076,11 +1189,18 @@
     function renderizarSelects() {
       const selectForm = document.getElementById('selectCorretora');
       const filtroHist = document.getElementById('filtroHistorico');
+      const selectDetCorr = document.getElementById('selectCorretoraDetalhe');
+      const filtroListaInd = document.getElementById('filtroListaIndividual');
+
       const atualForm = selectForm.value;
       const atualFiltro = filtroHist.value;
+      const atualDetCorr = selectDetCorr.value;
+      const atualListaInd = filtroListaInd.value;
 
       selectForm.innerHTML = '';
+      selectDetCorr.innerHTML = '';
       filtroHist.innerHTML = '<option value="TODAS">Todas as fontes</option>';
+      filtroListaInd.innerHTML = '<option value="TODAS">Todas as fontes</option>';
 
       estado.corretoras.forEach(c => {
         const o1 = document.createElement('option');
@@ -1092,10 +1212,22 @@
         o2.value = c.id;
         o2.textContent = c.nome;
         filtroHist.appendChild(o2);
+
+        const o3 = document.createElement('option');
+        o3.value = c.id;
+        o3.textContent = c.nome;
+        selectDetCorr.appendChild(o3);
+
+        const o4 = document.createElement('option');
+        o4.value = c.id;
+        o4.textContent = c.nome;
+        filtroListaInd.appendChild(o4);
       });
 
       if (estado.corretoras.some(c => c.id === atualForm)) selectForm.value = atualForm;
       if (atualFiltro === 'TODAS' || estado.corretoras.some(c => c.id === atualFiltro)) filtroHist.value = atualFiltro;
+      if (estado.corretoras.some(c => c.id === atualDetCorr)) selectDetCorr.value = atualDetCorr;
+      if (atualListaInd === 'TODAS' || estado.corretoras.some(c => c.id === atualListaInd)) filtroListaInd.value = atualListaInd;
     }
 
     function renderizarTudo() {
@@ -1182,6 +1314,10 @@
       renderizarGraficoEvolucao(serieEvolucao);
       renderizarTabela(lancamentosDetalhados);
       atualizarPreviaComparacao();
+
+      if (abaAtiva === 'detalhes_individuais') {
+        renderizarAbaDetalhesIndividuais(lancamentosDetalhados);
+      }
     }
 
     function renderizarGraficoEvolucao(serieEvolucao) {
@@ -1241,6 +1377,17 @@
       });
     }
 
+    function getNomeTipo(tipo) {
+      const nomes = {
+        saldo_atual: 'Saldo do Dia',
+        saldo_detalhado: 'Saldo Detalhado',
+        aporte: 'Aporte',
+        rendimento: 'Rendimento',
+        resgate: 'Resgate'
+      };
+      return nomes[tipo] || tipo;
+    }
+
     function renderizarTabela(listaBase = null) {
       const tbody = document.getElementById('tabelaHistorico');
       const filtro = document.getElementById('filtroHistorico').value;
@@ -1293,7 +1440,9 @@
             <td class="py-3 px-3 whitespace-nowrap">
               <div class="flex items-center gap-2">
                 ${renderizarBadgeIcone(corr, 'w-7 h-7')}
-                <span class="font-semibold text-slate-800">${corr.nome}</span>
+                <button onclick="abrirDetalheLancamentoIndividual('${item.id}')" class="font-semibold text-slate-800 hover:text-blue-800 hover:underline text-left">
+                  ${corr.nome}
+                </button>
               </div>
             </td>
             <td class="py-3 px-3 whitespace-nowrap">${badges[item.tipo] || item.tipo}</td>
@@ -1301,12 +1450,246 @@
             <td class="py-3 px-3 text-right font-bold text-slate-900 whitespace-nowrap">${formatarMoeda(isTipoSaldoTotal(item.tipo) ? item.saldoDepois : item.valor)}</td>
             <td class="py-3 px-3 text-right font-semibold whitespace-nowrap ${corDiff}">${sinal}${formatarMoeda(diff)}</td>
             <td class="py-3 px-3 text-slate-600">${textoDetalhes}</td>
-            <td class="py-3 px-3 text-center">
-              <button onclick="excluirLancamento('${item.id}')" class="text-slate-400 hover:text-red-600 text-xs font-medium px-2 py-1">Excluir</button>
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              <button onclick="abrirDetalheLancamentoIndividual('${item.id}')" class="text-slate-600 hover:text-slate-900 text-xs font-semibold px-2 py-1">Detalhes</button>
+              <button onclick="excluirLancamento('${item.id}')" class="text-slate-400 hover:text-red-600 text-xs font-medium px-1.5 py-1">Excluir</button>
             </td>
           </tr>
         `;
       }).join('');
+    }
+
+    // ABA 2: DETALHES INDIVIDUAIS
+    function renderizarAbaDetalhesIndividuais(listaDetalhadaBase = null) {
+      const detalhados = listaDetalhadaBase || processarComparativos().lancamentosDetalhados;
+      renderizarDetalhesCorretora(detalhados);
+      renderizarListaLancamentosIndividuais(detalhados);
+    }
+
+    function renderizarDetalhesCorretora(listaDetalhadaBase = null) {
+      const detalhados = listaDetalhadaBase || processarComparativos().lancamentosDetalhados;
+      const cid = document.getElementById('selectCorretoraDetalhe').value;
+      const corr = estado.corretoras.find(c => c.id === cid) || estado.corretoras[0];
+      const resumoBox = document.getElementById('resumoCorretoraSelecionada');
+      const msgSemDados = document.getElementById('msgSemDadosCorretora');
+      const ctx = document.getElementById('graficoCorretoraIndividual').getContext('2d');
+
+      if (chartCorretoraInstance) chartCorretoraInstance.destroy();
+
+      if (!corr) return;
+
+      const itensCorr = detalhados
+        .filter(l => l.corretoraId === corr.id)
+        .sort((a, b) => a.data.localeCompare(b.data) || (a.criadoEm || 0) - (b.criadoEm || 0));
+
+      const saldoInicial = itensCorr.length > 0 ? itensCorr[0].saldoAntes : 0;
+      const saldoAtual = itensCorr.length > 0 ? itensCorr[itensCorr.length - 1].saldoDepois : 0;
+      const variacaoTotal = saldoAtual - saldoInicial;
+      const pctTotal = saldoInicial > 0 ? ((variacaoTotal / saldoInicial) * 100).toFixed(2) : null;
+      const sinal = variacaoTotal > 0 ? '+' : '';
+      const statusCrescimento = variacaoTotal > 0 ? 'Crescimento' : (variacaoTotal < 0 ? 'Decréscimo' : 'Estável');
+      const corVar = variacaoTotal > 0 ? 'text-emerald-700' : (variacaoTotal < 0 ? 'text-red-700' : 'text-slate-700');
+
+      resumoBox.innerHTML = `
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+          <p class="text-[11px] font-bold uppercase text-slate-500">Saldo Atual</p>
+          <p class="text-xl font-bold text-slate-900 mt-1">${formatarMoeda(saldoAtual)}</p>
+          <p class="text-xs text-slate-500 mt-1">${corr.nome}</p>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+          <p class="text-[11px] font-bold uppercase text-slate-500">Saldo Anterior / Base</p>
+          <p class="text-xl font-bold text-slate-800 mt-1">${formatarMoeda(saldoInicial)}</p>
+          <p class="text-xs text-slate-500 mt-1">${itensCorr.length} lançamento(s)</p>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+          <p class="text-[11px] font-bold uppercase text-slate-500">Variação em Reais</p>
+          <p class="text-xl font-bold mt-1 ${corVar}">${sinal}${formatarMoeda(variacaoTotal)}</p>
+          <p class="text-xs font-semibold mt-1 ${corVar}">${statusCrescimento}</p>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+          <p class="text-[11px] font-bold uppercase text-slate-500">Variação Percentual</p>
+          <p class="text-xl font-bold mt-1 ${corVar}">${pctTotal !== null ? `${sinal}${pctTotal}%` : '-'}</p>
+          <p class="text-xs text-slate-500 mt-1">Acumulado da fonte</p>
+        </div>
+      `;
+
+      if (itensCorr.length === 0) {
+        msgSemDados.classList.remove('hidden');
+        return;
+      }
+
+      msgSemDados.classList.add('hidden');
+      chartCorretoraInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: itensCorr.map(i => formatarDataBR(i.data)),
+          datasets: [{
+            label: `${corr.nome} (R$)`,
+            data: itensCorr.map(i => i.saldoDepois),
+            borderColor: corr.cor || '#0f172a',
+            backgroundColor: `${corr.cor || '#0f172a'}18`,
+            borderWidth: 2.5,
+            pointRadius: 4,
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (context) => ` ${formatarMoeda(context.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#475569', font: { size: 11 } } },
+            y: {
+              grid: { color: '#e2e8f0' },
+              ticks: { color: '#475569', font: { size: 11 }, callback: (v) => formatarMoeda(v) }
+            }
+          }
+        }
+      });
+    }
+
+    function renderizarListaLancamentosIndividuais(listaDetalhadaBase = null) {
+      const detalhados = listaDetalhadaBase || processarComparativos().lancamentosDetalhados;
+      const filtro = document.getElementById('filtroListaIndividual').value;
+      const container = document.getElementById('listaCardsLancamentos');
+
+      const mapa = {};
+      estado.corretoras.forEach(c => mapa[c.id] = c);
+
+      let lista = [...detalhados].sort((a, b) => b.data.localeCompare(a.data) || (b.criadoEm || 0) - (a.criadoEm || 0));
+      if (filtro !== 'TODAS') {
+        lista = lista.filter(l => l.corretoraId === filtro);
+      }
+
+      if (lista.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhum lançamento disponível.</p>`;
+        renderizarPaginaLancamentoSelecionado(null);
+        return;
+      }
+
+      if (!lancamentoSelecionadoId || !lista.some(l => l.id === lancamentoSelecionadoId)) {
+        lancamentoSelecionadoId = lista[0].id;
+      }
+
+      container.innerHTML = lista.map(item => {
+        const corr = mapa[item.corretoraId] || { nome: 'Removida', cor: '#64748b' };
+        const selecionado = item.id === lancamentoSelecionadoId;
+        const diff = item.variacaoItem || 0;
+        const sinal = diff > 0 ? '+' : '';
+        const corDiff = diff > 0 ? 'text-emerald-700' : (diff < 0 ? 'text-red-700' : 'text-slate-500');
+
+        return `
+          <button type="button" onclick="abrirDetalheLancamentoIndividual('${item.id}')"
+                  class="w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-3 ${selecionado ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 hover:bg-slate-100 text-slate-900 border-slate-200'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${renderizarBadgeIcone(corr, 'w-8 h-8')}
+              <div class="min-w-0">
+                <p class="text-xs font-bold truncate">${corr.nome} — ${formatarDataBR(item.data)}</p>
+                <p class="text-[11px] truncate ${selecionado ? 'text-slate-300' : 'text-slate-500'}">${getNomeTipo(item.tipo)}${item.obs ? ` · ${item.obs}` : ''}</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-xs font-bold">${formatarMoeda(isTipoSaldoTotal(item.tipo) ? item.saldoDepois : item.valor)}</p>
+              <p class="text-[11px] font-semibold ${selecionado ? 'text-slate-200' : corDiff}">${sinal}${formatarMoeda(diff)}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const itemAtual = detalhados.find(l => l.id === lancamentoSelecionadoId) || lista[0];
+      renderizarPaginaLancamentoSelecionado(itemAtual);
+    }
+
+    function renderizarPaginaLancamentoSelecionado(item) {
+      const tituloEl = document.getElementById('tituloPaginaLancamento');
+      const badgeEl = document.getElementById('badgeTipoDetalhe');
+      const contEl = document.getElementById('conteudoPaginaLancamento');
+
+      if (!item) {
+        tituloEl.textContent = 'Nenhum lançamento selecionado';
+        badgeEl.textContent = '-';
+        contEl.innerHTML = `<p class="text-sm text-slate-400 py-8 text-center">Nenhum lançamento para exibir.</p>`;
+        return;
+      }
+
+      const corr = estado.corretoras.find(c => c.id === item.corretoraId) || { nome: 'Removida', cor: '#64748b' };
+      const diff = item.variacaoItem || 0;
+      const sinal = diff > 0 ? '+' : '';
+      const corDiff = diff > 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : (diff < 0 ? 'text-red-700 bg-red-50 border-red-200' : 'text-slate-700 bg-slate-100 border-slate-200');
+      const pctVar = item.saldoAntes > 0 ? `${sinal}${((diff / item.saldoAntes) * 100).toFixed(2)}%` : '-';
+
+      tituloEl.textContent = `${corr.nome} · ${formatarDataBR(item.data)}`;
+      badgeEl.textContent = getNomeTipo(item.tipo);
+
+      let blocoItensHtml = '';
+      if (Array.isArray(item.detalhes) && item.detalhes.length > 0) {
+        blocoItensHtml = `
+          <div class="mt-4 pt-4 border-t border-slate-100">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Composição Detalhada do Lançamento</h4>
+            <div class="space-y-2">
+              ${item.detalhes.map(d => `
+                <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2 rounded-lg border border-slate-200 text-xs">
+                  <span class="font-semibold text-slate-800">${d.categoria}</span>
+                  <span class="font-bold text-slate-900">${formatarMoeda(d.valor)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      contEl.className = 'space-y-4';
+      contEl.innerHTML = `
+        <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="flex items-center gap-3">
+            ${renderizarBadgeIcone(corr, 'w-9 h-9')}
+            <div>
+              <p class="text-sm font-bold text-slate-900">${corr.nome}</p>
+              <p class="text-xs text-slate-500">Data de referência: ${formatarDataBR(item.data)}</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-lg border ${corDiff}">
+            ${sinal}${formatarMoeda(diff)} (${pctVar})
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Saldo Anterior</p>
+            <p class="text-base font-bold text-slate-700 mt-1">${formatarMoeda(item.saldoAntes)}</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Saldo Após Registro</p>
+            <p class="text-base font-bold text-slate-900 mt-1">${formatarMoeda(item.saldoDepois)}</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Valor do Lançamento</p>
+            <p class="text-base font-bold text-slate-900 mt-1">${formatarMoeda(item.valor)}</p>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="text-[11px] font-bold uppercase text-slate-400">Observação</p>
+          <p class="text-sm text-slate-700 mt-1">${item.obs || 'Nenhuma observação registrada.'}</p>
+        </div>
+
+        ${blocoItensHtml}
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end">
+          <button type="button" onclick="excluirLancamento('${item.id}')"
+                  class="px-3.5 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold transition">
+            Excluir este lançamento
+          </button>
+        </div>
+      `;
     }
 
     function abrirModalCorretoras() {
