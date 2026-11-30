@@ -1,0 +1,12 @@
+{
+  "versao": 1,
+  "corretoras": [
+    { "id": "xp", "nome": "XP Investimentos", "cor": "#eab308" },
+    { "id": "nubank", "nome": "Nubank", "cor": "#a855f7" },
+    { "id": "nubank_turbo", "nome": "Nubank Caixinha Turbo", "cor": "#ec4899" },
+    { "id": "c6", "nome": "C6 Bank", "cor": "#94a3b8" },
+    { "id": "rico", "nome": "Rico", "cor": "#f97316" },
+    { "id": "cripto", "nome": "Cripto", "cor": "#10b981" }
+  ],
+  "lancamentos": []
+}
