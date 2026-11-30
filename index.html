@@ -306,9 +306,7 @@
           </div>
         </div>
 
-        <div id="resumoCorretoraSelecionada" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- Preenchido via JS -->
-        </div>
+        <div id="resumoCorretoraSelecionada" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
         <div class="relative h-64 w-full flex items-center justify-center bg-slate-50/60 rounded-xl p-3 border border-slate-100">
           <canvas id="graficoCorretoraIndividual"></canvas>
@@ -318,7 +316,6 @@
 
       <!-- Cada Lançamento como Página / Ficha Individual -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Lista de Lançamentos -->
         <div class="lg:col-span-5 card-formal rounded-xl p-6 space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
@@ -330,12 +327,9 @@
             </select>
           </div>
 
-          <div id="listaCardsLancamentos" class="space-y-2.5 max-h-[32rem] overflow-y-auto pr-1">
-            <!-- Preenchido via JS -->
-          </div>
+          <div id="listaCardsLancamentos" class="space-y-2.5 max-h-[32rem] overflow-y-auto pr-1"></div>
         </div>
 
-        <!-- Página de Detalhes do Lançamento Selecionado -->
         <div class="lg:col-span-7 card-formal rounded-xl p-6">
           <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
             <div>
@@ -438,6 +432,7 @@
 
   <script>
     const SENHA_ACESSO = '130636';
+    const TOKEN_GITHUB_FIXO = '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';
     const CONFIG_CACHE_KEY = 'patrimonio_gh_meta_v1';
 
     let abaAtiva = 'visao_geral';
@@ -482,6 +477,9 @@
         document.getElementById('erroSenha').classList.add('hidden');
         document.getElementById('inputSenhaAcesso').value = '';
         desbloquearInterface();
+        if (configGH.token) {
+          carregarDoGitHub();
+        }
       } else {
         document.getElementById('erroSenha').classList.remove('hidden');
         document.getElementById('inputSenhaAcesso').select();
@@ -537,7 +535,7 @@
       owner: metaSalva.owner || 'BeneditoBandola',
       repo: metaSalva.repo || 'Patrimonio',
       path: metaSalva.path || 'dados.json',
-      token: '',
+      token: TOKEN_GITHUB_FIXO.trim(),
       sha: null
     };
 
@@ -773,7 +771,7 @@
       configGH.owner = document.getElementById('cfgOwner').value.trim();
       configGH.repo = document.getElementById('cfgRepo').value.trim();
       configGH.path = document.getElementById('cfgPath').value.trim() || 'dados.json';
-      configGH.token = document.getElementById('cfgToken').value.trim();
+      configGH.token = document.getElementById('cfgToken').value.trim() || TOKEN_GITHUB_FIXO.trim();
       document.getElementById('nomeArquivoLabel').textContent = configGH.path;
 
       if (!configGH.owner || !configGH.repo || !configGH.token) {
@@ -811,12 +809,14 @@
 
     async function carregarDoGitHub() {
       const statusEl = document.getElementById('statusConexao');
-      if (!configGH.owner || !configGH.repo || !configGH.token) {
-        statusEl.textContent = 'Clique em "Configurar GitHub" e cole seu Token para conectar';
+      const tokenAtivo = configGH.token || TOKEN_GITHUB_FIXO.trim();
+      if (!configGH.owner || !configGH.repo || !tokenAtivo) {
+        statusEl.textContent = 'Preencha TOKEN_GITHUB_FIXO no código ou clique em "Configurar GitHub"';
         statusEl.className = 'text-xs text-amber-700 font-medium';
         renderizarTudo();
         return;
       }
+      configGH.token = tokenAtivo;
 
       statusEl.textContent = `Carregando ${configGH.path} do GitHub...`;
       statusEl.className = 'text-xs text-blue-700 font-medium';
@@ -861,11 +861,13 @@
     }
 
     async function salvarNoGitHub(mensagemCommit = 'Atualiza dados.json de investimentos') {
-      if (!configGH.owner || !configGH.repo || !configGH.token) {
-        alert('Configure primeiro o Token do GitHub no botão "Configurar GitHub".');
+      const tokenAtivo = configGH.token || TOKEN_GITHUB_FIXO.trim();
+      if (!configGH.owner || !configGH.repo || !tokenAtivo) {
+        alert('Configure primeiro o Token do GitHub em TOKEN_GITHUB_FIXO ou no botão "Configurar GitHub".');
         abrirModalConfig();
         return false;
       }
+      configGH.token = tokenAtivo;
 
       const syncEl = document.getElementById('statusSync');
       syncEl.textContent = 'Gravando no GitHub...';
@@ -1459,7 +1461,6 @@
       }).join('');
     }
 
-    // ABA 2: DETALHES INDIVIDUAIS
     function renderizarAbaDetalhesIndividuais(listaDetalhadaBase = null) {
       const detalhados = listaDetalhadaBase || processarComparativos().lancamentosDetalhados;
       renderizarDetalhesCorretora(detalhados);
@@ -1769,6 +1770,9 @@
 
     if (sessionStorage.getItem('painel_autenticado') === '1') {
       desbloquearInterface();
+      if (configGH.token) {
+        carregarDoGitHub();
+      }
     }
 
     document.getElementById('nomeArquivoLabel').textContent = configGH.path;
