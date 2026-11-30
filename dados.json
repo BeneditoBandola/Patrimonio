@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-11-30T07:15:58.903Z",
+  "atualizadoEm": "2026-11-30T07:17:24.677Z",
   "corretoras": [
     {
       "id": "xp",
@@ -37,6 +37,12 @@
       "nome": "Cripto",
       "cor": "#10b981",
       "icone": "logocripto.png"
+    },
+    {
+      "id": "nu_invest_4677",
+      "nome": "Nu Invest",
+      "cor": "#1e3a8a",
+      "icone": "miinvest logo.png"
     }
   ],
   "lancamentos": [
