@@ -347,7 +347,7 @@
           <div id="previewNovoIcone" class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 text-xs font-bold text-slate-400">
             ?
           </div>
-          <input type="text" id="novaCorretoraIcone" placeholder="Nome do arquivo na raiz (ex: logo nuinvest.png)"
+          <input type="text" id="novaCorretoraIcone" placeholder="Nome do arquivo na raiz (ex: miinvest logo.png)"
                  oninput="atualizarPreviewNovoIcone()" class="input-formal flex-1 rounded-lg px-3 py-2 text-xs" />
           <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shrink-0">Adicionar</button>
         </div>
@@ -411,7 +411,8 @@
       'logo caixinha turbo.jpg',
       'logo c6.png',
       'logo rico.png',
-      'logocripto.png'
+      'logocripto.png',
+      'miinvest logo.png'
     ];
 
     const CORRETORAS_PADRAO = [
@@ -925,6 +926,25 @@
       };
     }
 
+    function calcularNovoSaldoDaFonte(cid, tipo, valorDigitado, dataISO) {
+      let saldoBase = 0;
+      const ordenados = [...estado.lancamentos].sort((a, b) => a.data.localeCompare(b.data) || (a.criadoEm || 0) - (b.criadoEm || 0));
+      ordenados.forEach(item => {
+        if (item.corretoraId !== cid) return;
+        if (dataISO && item.data > dataISO) return;
+        if (isTipoSaldoTotal(item.tipo)) saldoBase = item.valor;
+        else if (item.tipo === 'aporte' || item.tipo === 'rendimento') saldoBase += item.valor;
+        else if (item.tipo === 'resgate') saldoBase -= item.valor;
+      });
+
+      let novoSaldo = saldoBase;
+      if (isTipoSaldoTotal(tipo)) novoSaldo = valorDigitado;
+      else if (tipo === 'aporte' || tipo === 'rendimento') novoSaldo = saldoBase + valorDigitado;
+      else if (tipo === 'resgate') novoSaldo = saldoBase - valorDigitado;
+
+      return { saldoBase, novoSaldo, diff: novoSaldo - saldoBase };
+    }
+
     function atualizarPreviaComparacao() {
       const cid = document.getElementById('selectCorretora').value;
       const tipo = document.getElementById('selectTipo').value;
@@ -943,29 +963,17 @@
         temValor = document.getElementById('inputValor').value !== '';
       }
 
-      let saldoBaseNaData = 0;
-      const ordenados = [...estado.lancamentos].sort((a, b) => a.data.localeCompare(b.data) || (a.criadoEm || 0) - (b.criadoEm || 0));
-      ordenados.forEach(item => {
-        if (item.corretoraId !== cid) return;
-        if (dataISO && item.data > dataISO) return;
-        if (isTipoSaldoTotal(item.tipo)) saldoBaseNaData = item.valor;
-        else if (item.tipo === 'aporte' || item.tipo === 'rendimento') saldoBaseNaData += item.valor;
-        else if (item.tipo === 'resgate') saldoBaseNaData -= item.valor;
-      });
+      const { saldoBase, novoSaldo, diff } = calcularNovoSaldoDaFonte(cid, tipo, valorDigitado, dataISO);
 
       if (!cid || !temValor) {
-        previaEl.textContent = `Saldo registrado nesta fonte${dataISO ? ' até ' + formatarDataBR(dataISO) : ''}: ${formatarMoeda(saldoBaseNaData)}`;
+        previaEl.className = 'font-semibold text-slate-900';
+        previaEl.textContent = `Saldo registrado nesta fonte${dataISO ? ' até ' + formatarDataBR(dataISO) : ''}: ${formatarMoeda(saldoBase)}`;
         return;
       }
 
-      let novoSaldo = saldoBaseNaData;
-      if (isTipoSaldoTotal(tipo)) novoSaldo = valorDigitado;
-      else if (tipo === 'aporte' || tipo === 'rendimento') novoSaldo = saldoBaseNaData + valorDigitado;
-      else if (tipo === 'resgate') novoSaldo = saldoBaseNaData - valorDigitado;
-
-      const diff = novoSaldo - saldoBaseNaData;
       const sinal = diff > 0 ? '+' : '';
-      previaEl.textContent = `Saldo anterior: ${formatarMoeda(saldoBaseNaData)} → Novo saldo: ${formatarMoeda(novoSaldo)} (${sinal}${formatarMoeda(diff)})`;
+      previaEl.className = diff < 0 ? 'font-bold text-red-700' : 'font-semibold text-slate-900';
+      previaEl.textContent = `Saldo anterior: ${formatarMoeda(saldoBase)} → Novo saldo: ${formatarMoeda(novoSaldo)} (${sinal}${formatarMoeda(diff)})${diff < 0 ? ' — Redução de saldo (pedirá confirmação)' : ''}`;
     }
 
     async function registrarLancamento(e) {
@@ -995,8 +1003,29 @@
         detalhes = res.itens;
       } else {
         valor = parseMoeda(document.getElementById('inputValor').value);
-        if (valor <= 0 && tipo !== 'saldo_atual') {
+        if (valor < 0) {
+          alert('Informe um valor válido.');
+          return;
+        }
+        if (valor === 0 && tipo !== 'saldo_atual') {
           alert('Informe um valor maior que zero.');
+          return;
+        }
+      }
+
+      // Proteção contra redução acidental de saldo na corretora
+      const { saldoBase, novoSaldo, diff } = calcularNovoSaldoDaFonte(corretoraId, tipo, valor, dataISO);
+      if (novoSaldo < saldoBase && saldoBase > 0) {
+        const nomeCorr = estado.corretoras.find(c => c.id === corretoraId)?.nome || 'esta fonte';
+        const pctQueda = ((Math.abs(diff) / saldoBase) * 100).toFixed(1);
+        const msgConfirm =
+          `ATENÇÃO: O saldo de "${nomeCorr}" vai DIMINUIR!\n\n` +
+          `• Saldo anterior: ${formatarMoeda(saldoBase)}\n` +
+          `• Novo saldo: ${formatarMoeda(novoSaldo)}\n` +
+          `• Redução: ${formatarMoeda(diff)} (${pctQueda}%)\n\n` +
+          `Tem certeza que deseja confirmar esse valor menor?`;
+
+        if (!confirm(msgConfirm)) {
           return;
         }
       }
