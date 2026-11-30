@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Investimentos (GitHub JSON)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19;
+      color: #f8fafc;
+    }
+    .card-dark {
+      background-color: #131a2a;
+      border: 1px solid #1e293b;
+    }
+    .input-dark {
+      background-color: #0b0f19;
+      border: 1px solid #334155;
+      color: #f8fafc;
+    }
+    .input-dark:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Cabeçalho -->
+  <header class="border-b border-slate-800 bg-[#0f1523] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Meus Investimentos</h1>
+          <p id="statusConexao" class="text-xs text-amber-400">Aguardando configuração do GitHub</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="carregarDoGitHub()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition">
+          Recarregar JSON
+        </button>
+        <button onclick="abrirModalCorretoras()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition">
+          Corretoras / Fontes
+        </button>
+        <button onclick="abrirModalConfig()" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-medium transition">
+          Configurar GitHub
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Cards de Resumo -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card-dark rounded-2xl p-5">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Patrimônio Total</p>
+        <p id="cardTotalGeral" class="text-2xl sm:text-3xl font-bold text-white mt-2">R$ 0,00</p>
+        <p id="cardQtdFontes" class="text-xs text-emerald-400 mt-2">0 fontes com saldo</p>
+      </div>
+
+      <div class="card-dark rounded-2xl p-5">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Aportado</p>
+        <p id="cardTotalAportes" class="text-2xl font-bold text-blue-400 mt-2">R$ 0,00</p>
+        <p class="text-xs text-slate-400 mt-2">Entradas líquidas</p>
+      </div>
+
+      <div class="card-dark rounded-2xl p-5">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Rendimentos / Ajustes</p>
+        <p id="cardTotalRendimentos" class="text-2xl font-bold text-emerald-400 mt-2">R$ 0,00</p>
+        <p class="text-xs text-slate-400 mt-2">Valorização acumulada</p>
+      </div>
+
+      <div class="card-dark rounded-2xl p-5">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Maior Posição</p>
+        <p id="cardMaiorPosicaoNome" class="text-lg font-bold text-white mt-2 truncate">-</p>
+        <p id="cardMaiorPosicaoValor" class="text-xs text-amber-400 mt-2">R$ 0,00 (0%)</p>
+      </div>
+    </section>
+
+    <!-- Saldos por Corretora / Fonte -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider">Saldo por Corretora / Fonte</h2>
+        <span class="text-xs text-slate-500">Clique em um card para filtrar o histórico</span>
+      </div>
+      <div id="gridCorretoras" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3"></div>
+    </section>
+
+    <!-- Formulário + Gráfico -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 card-dark rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-bold text-white">Novo Lançamento</h2>
+          <span id="statusSync" class="text-xs text-slate-400">Arquivo: dados.json</span>
+        </div>
+
+        <form id="formLancamento" onsubmit="registrarLancamento(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Corretora / Fonte</label>
+              <select id="selectCorretora" required class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Tipo de Movimentação</label>
+              <select id="selectTipo" required onchange="atualizarDicaTipo()" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm">
+                <option value="aporte">+ Aporte (Novo investimento)</option>
+                <option value="rendimento">+ Rendimento / Lucro</option>
+                <option value="resgate">- Resgate / Saída</option>
+                <option value="saldo_atual">= Atualizar Saldo Total Atual</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label id="labelValor" class="block text-xs font-medium text-slate-400 mb-1.5">Valor (R$)</label>
+              <input type="text" id="inputValor" required placeholder="0,00" oninput="mascaraMoeda(this)" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Data</label>
+              <input type="date" id="inputData" required class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Ativo / Observação (Opcional)</label>
+            <input type="text" id="inputObs" placeholder="Ex: Tesouro Selic, Bitcoin, CDB 110%, Caixinha..." class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <p id="dicaTipo" class="text-xs text-slate-400 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+            O valor será <strong>somado</strong> ao saldo atual desta corretora e gravado diretamente no arquivo <code>dados.json</code> no GitHub.
+          </p>
+
+          <div class="pt-1 flex justify-end">
+            <button type="submit" id="btnSalvar" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition">
+              Salvar no GitHub JSON
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="lg:col-span-5 card-dark rounded-2xl p-6 flex flex-col justify-between">
+        <div>
+          <h2 class="text-base font-bold text-white mb-1">Distribuição da Carteira</h2>
+          <p class="text-xs text-slate-400 mb-4">Percentual por instituição / fonte</p>
+        </div>
+        <div class="relative h-56 w-full flex items-center justify-center">
+          <canvas id="graficoCarteira"></canvas>
+          <p id="msgSemDadosGrafico" class="text-xs text-slate-500 hidden">Sem saldo para exibir no gráfico</p>
+        </div>
+        <div id="legendaGrafico" class="mt-4 grid grid-cols-2 gap-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- Histórico -->
+    <section class="card-dark rounded-2xl p-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Histórico de Movimentações</h2>
+          <p id="subtituloFiltro" class="text-xs text-slate-400">Mostrando todos os registros</p>
+        </div>
+        <select id="filtroHistorico" onchange="renderizarTabela()" class="input-dark rounded-lg px-3 py-1.5 text-xs">
+          <option value="TODAS">Todas as fontes</option>
+        </select>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-xs text-slate-400 uppercase">
+              <th class="py-3 px-3">Data</th>
+              <th class="py-3 px-3">Corretora / Fonte</th>
+              <th class="py-3 px-3">Tipo</th>
+              <th class="py-3 px-3">Observação</th>
+              <th class="py-3 px-3 text-right">Valor</th>
+              <th class="py-3 px-3 text-center">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaHistorico" class="divide-y divide-slate-800/70 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Configuração GitHub -->
+  <div id="modalConfig" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="card-dark rounded-2xl max-w-md w-full p-6 border border-slate-700 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="text-lg font-bold text-white">Conexão com GitHub</h3>
+        <button onclick="fecharModal('modalConfig')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Usuário do GitHub</label>
+          <input type="text" id="cfgOwner" placeholder="Ex: seu-usuario" class="input-dark w-full rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Nome do Repositório</label>
+          <input type="text" id="cfgRepo" placeholder="Ex: meus-investimentos" class="input-dark w-full rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Caminho do arquivo JSON</label>
+          <input type="text" id="cfgPath" value="dados.json" class="input-dark w-full rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Personal Access Token (escopo: repo)</label>
+          <input type="password" id="cfgToken" placeholder="ghp_..." class="input-dark w-full rounded-xl px-3 py-2 text-sm" />
+        </div>
+      </div>
+
+      <div class="pt-3 flex justify-end gap-2">
+        <button onclick="fecharModal('modalConfig')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm">Cancelar</button>
+        <button onclick="salvarConfigGitHub()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold">Conectar e Carregar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Corretoras -->
+  <div id="modalCorretoras" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="card-dark rounded-2xl max-w-lg w-full p-6 border border-slate-700 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="text-lg font-bold text-white">Corretoras e Fontes</h3>
+        <button onclick="fecharModal('modalCorretoras')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+
+      <form onsubmit="adicionarCorretora(event)" class="flex gap-2">
+        <input type="text" id="novaCorretoraNome" required placeholder="Nova corretora ou fonte..." class="input-dark flex-1 rounded-xl px-3 py-2 text-sm" />
+        <input type="color" id="novaCorretoraCor" value="#3b82f6" class="h-10 w-12 rounded-xl bg-transparent border border-slate-700 cursor-pointer p-1" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Adicionar</button>
+      </form>
+
+      <ul id="listaCorretorasModal" class="space-y-2 max-h-60 overflow-y-auto"></ul>
+
+      <div class="pt-3 border-t border-slate-800 flex justify-end">
+        <button onclick="fecharModal('modalCorretoras')" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CORRETORAS_PADRAO = [
+      { id: 'xp', nome: 'XP Investimentos', cor: '#eab308' },
+      { id: 'nubank', nome: 'Nubank', cor: '#a855f7' },
+      { id: 'nubank_turbo', nome: 'Nubank Caixinha Turbo', cor: '#ec4899' },
+      { id: 'c6', nome: 'C6 Bank', cor: '#94a3b8' },
+      { id: 'rico', nome: 'Rico', cor: '#f97316' },
+      { id: 'cripto', nome: 'Cripto', cor: '#10b981' }
+    ];
+
+    let configGH = {
+      owner: '',
+      repo: '',
+      path: 'dados.json',
+      token: '',
+      sha: null
+    };
+
+    let estado = {
+      versao: 1,
+      corretoras: [...CORRETORAS_PADRAO],
+      lancamentos: []
+    };
+
+    let chartInstance = null;
+
+    function abrirModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function fecharModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function abrirModalConfig() {
+      document.getElementById('cfgOwner').value = configGH.owner;
+      document.getElementById('cfgRepo').value = configGH.repo;
+      document.getElementById('cfgPath').value = configGH.path || 'dados.json';
+      document.getElementById('cfgToken').value = configGH.token;
+      abrirModal('modalConfig');
+    }
+
+    function salvarConfigGitHub() {
+      configGH.owner = document.getElementById('cfgOwner').value.trim();
+      configGH.repo = document.getElementById('cfgRepo').value.trim();
+      configGH.path = document.getElementById('cfgPath').value.trim() || 'dados.json';
+      configGH.token = document.getElementById('cfgToken').value.trim();
+
+      if (!configGH.owner || !configGH.repo || !configGH.token) {
+        alert('Preencha usuário, repositório e token.');
+        return;
+      }
+      fecharModal('modalConfig');
+      carregarDoGitHub();
+    }
+
+    // Codificação UTF-8 segura para Base64 exigida pela GitHub API
+    function codificarBase64UTF8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
+    function decodificarBase64UTF8(base64) {
+      const bin = atob(base64.replace(/\n/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function carregarDoGitHub() {
+      const statusEl = document.getElementById('statusConexao');
+      if (!configGH.owner || !configGH.repo || !configGH.token) {
+        statusEl.textContent = 'Clique em "Configurar GitHub" para conectar ao seu JSON';
+        statusEl.className = 'text-xs text-amber-400';
+        renderizarTudo();
+        return;
+      }
+
+      statusEl.textContent = `Carregando ${configGH.path} do GitHub...`;
+      statusEl.className = 'text-xs text-blue-400';
+
+      try {
+        const url = `https://api.github.com/repos/${configGH.owner}/${configGH.repo}/contents/${configGH.path}?t=${Date.now()}`;
+        const resp = await fetch(url, {
+          headers: {
+            'Authorization': `Bearer ${configGH.token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status} - Verifique usuário, repositório, arquivo ${configGH.path} e token.`);
+        }
+
+        const data = await resp.json();
+        configGH.sha = data.sha;
+        const conteudoTexto = decodificarBase64UTF8(data.content);
+        const json = JSON.parse(conteudoTexto);
+
+        estado = {
+          versao: json.versao || 1,
+          corretoras: Array.isArray(json.corretoras) && json.corretoras.length > 0 ? json.corretoras : [...CORRETORAS_PADRAO],
+          lancamentos: Array.isArray(json.lancamentos) ? json.lancamentos : []
+        };
+
+        statusEl.textContent = `Conectado: ${configGH.owner}/${configGH.repo} (${configGH.path})`;
+        statusEl.className = 'text-xs text-emerald-400';
+        renderizarTudo();
+      } catch (err) {
+        statusEl.textContent = 'Erro ao ler JSON no GitHub';
+        statusEl.className = 'text-xs text-red-400';
+        alert(err.message);
+        renderizarTudo();
+      }
+    }
+
+    async function salvarNoGitHub(mensagemCommit = 'Atualiza dados.json de investimentos') {
+      if (!configGH.owner || !configGH.repo || !configGH.token) {
+        alert('Configure primeiro os dados do GitHub no botão "Configurar GitHub".');
+        abrirModalConfig();
+        return false;
+      }
+
+      const syncEl = document.getElementById('statusSync');
+      syncEl.textContent = 'Gravando no GitHub...';
+      syncEl.className = 'text-xs text-amber-400';
+
+      try {
+        const payloadJson = JSON.stringify({
+          versao: 1,
+          atualizadoEm: new Date().toISOString(),
+          corretoras: estado.corretoras,
+          lancamentos: estado.lancamentos
+        }, null, 2);
+
+        const url = `https://api.github.com/repos/${configGH.owner}/${configGH.repo}/contents/${configGH.path}`;
+        const body = {
+          message: mensagemCommit,
+          content: codificarBase64UTF8(payloadJson)
+        };
+        if (configGH.sha) {
+          body.sha = configGH.sha;
+        }
+
+        const resp = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${configGH.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!resp.ok) {
+          const erroDetalhe = await resp.json().catch(() => ({}));
+          throw new Error(erroDetalhe.message || `Falha ao salvar (HTTP ${resp.status})`);
+        }
+
+        const resultado = await resp.json();
+        configGH.sha = resultado.content.sha;
+
+        syncEl.textContent = `Gravado em ${configGH.path} às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+        syncEl.className = 'text-xs text-emerald-400';
+        return true;
+      } catch (err) {
+        syncEl.textContent = 'Erro ao gravar no GitHub';
+        syncEl.className = 'text-xs text-red-400';
+        alert('Erro ao salvar no GitHub: ' + err.message);
+        return false;
+      }
+    }
+
+    function formatarMoeda(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatarDataBR(dataISO) {
+      if (!dataISO) return '-';
+      const [ano, mes, dia] = dataISO.split('-');
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    function mascaraMoeda(input) {
+      let v = input.value.replace(/\D/g, '');
+      if (!v) { input.value = ''; return; }
+      v = (parseInt(v, 10) / 100).toFixed(2) + '';
+      v = v.replace('.', ',');
+      v = v.replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
+      input.value = v;
+    }
+
+    function parseMoeda(str) {
+      if (!str) return 0;
+      return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
+    }
+
+    function atualizarDicaTipo() {
+      const tipo = document.getElementById('selectTipo').value;
+      const dica = document.getElementById('dicaTipo');
+      const label = document.getElementById('labelValor');
+
+      if (tipo === 'aporte') {
+        label.textContent = 'Valor do Aporte (R$)';
+        dica.innerHTML = 'O valor será <strong>somado</strong> ao saldo atual e gravado no <code>dados.json</code>.';
+      } else if (tipo === 'rendimento') {
+        label.textContent = 'Valor do Rendimento (R$)';
+        dica.innerHTML = 'O valor será <strong>somado</strong> ao saldo como rendimento e gravado no <code>dados.json</code>.';
+      } else if (tipo === 'resgate') {
+        label.textContent = 'Valor do Resgate (R$)';
+        dica.innerHTML = 'O valor será <strong>subtraído</strong> do saldo atual e gravado no <code>dados.json</code>.';
+      } else {
+        label.textContent = 'Novo Saldo Total na Corretora (R$)';
+        dica.innerHTML = 'Define o saldo atual da corretora e calcula a diferença automaticamente.';
+      }
+    }
+
+    async function registrarLancamento(e) {
+      e.preventDefault();
+      const corretoraId = document.getElementById('selectCorretora').value;
+      const tipo = document.getElementById('selectTipo').value;
+      const valor = parseMoeda(document.getElementById('inputValor').value);
+      const data = document.getElementById('inputData').value;
+      const obs = document.getElementById('inputObs').value.trim();
+
+      if (valor <= 0 && tipo !== 'saldo_atual') {
+        alert('Informe um valor maior que zero.');
+        return;
+      }
+
+      const backupAnterior = JSON.parse(JSON.stringify(estado.lancamentos));
+      estado.lancamentos.push({
+        id: 'tx_' + Date.now(),
+        corretoraId,
+        tipo,
+        valor,
+        data,
+        obs,
+        criadoEm: Date.now()
+      });
+
+      const ok = await salvarNoGitHub(`Lançamento (${tipo}) em ${data}`);
+      if (!ok) {
+        estado.lancamentos = backupAnterior;
+        return;
+      }
+
+      document.getElementById('inputValor').value = '';
+      document.getElementById('inputObs').value = '';
+      renderizarTudo();
+    }
+
+    async function excluirLancamento(id) {
+      if (!confirm('Deseja excluir este lançamento do arquivo JSON no GitHub?')) return;
+      const backupAnterior = JSON.parse(JSON.stringify(estado.lancamentos));
+      estado.lancamentos = estado.lancamentos.filter(l => l.id !== id);
+
+      const ok = await salvarNoGitHub(`Remove lançamento ${id}`);
+      if (!ok) {
+        estado.lancamentos = backupAnterior;
+        return;
+      }
+      renderizarTudo();
+    }
+
+    function calcularSaldos() {
+      const saldos = {};
+      estado.corretoras.forEach(c => saldos[c.id] = 0);
+
+      let totalAportes = 0;
+      let totalRendimentos = 0;
+
+      const ordenados = [...estado.lancamentos].sort((a, b) => a.data.localeCompare(b.data) || a.criadoEm - b.criadoEm);
+
+      ordenados.forEach(item => {
+        if (saldos[item.corretoraId] === undefined) saldos[item.corretoraId] = 0;
+        if (item.tipo === 'aporte') {
+          saldos[item.corretoraId] += item.valor;
+          totalAportes += item.valor;
+        } else if (item.tipo === 'rendimento') {
+          saldos[item.corretoraId] += item.valor;
+          totalRendimentos += item.valor;
+        } else if (item.tipo === 'resgate') {
+          saldos[item.corretoraId] -= item.valor;
+          totalAportes -= item.valor;
+        } else if (item.tipo === 'saldo_atual') {
+          totalRendimentos += (item.valor - saldos[item.corretoraId]);
+          saldos[item.corretoraId] = item.valor;
+        }
+      });
+
+      return { saldos, totalAportes, totalRendimentos };
+    }
+
+    function renderizarSelects() {
+      const selectForm = document.getElementById('selectCorretora');
+      const filtroHist = document.getElementById('filtroHistorico');
+      const atualForm = selectForm.value;
+      const atualFiltro = filtroHist.value;
+
+      selectForm.innerHTML = '';
+      filtroHist.innerHTML = '<option value="TODAS">Todas as fontes</option>';
+
+      estado.corretoras.forEach(c => {
+        const o1 = document.createElement('option');
+        o1.value = c.id;
+        o1.textContent = c.nome;
+        selectForm.appendChild(o1);
+
+        const o2 = document.createElement('option');
+        o2.value = c.id;
+        o2.textContent = c.nome;
+        filtroHist.appendChild(o2);
+      });
+
+      if (estado.corretoras.some(c => c.id === atualForm)) selectForm.value = atualForm;
+      if (atualFiltro === 'TODAS' || estado.corretoras.some(c => c.id === atualFiltro)) filtroHist.value = atualFiltro;
+    }
+
+    function renderizarTudo() {
+      renderizarSelects();
+      const { saldos, totalAportes, totalRendimentos } = calcularSaldos();
+
+      let totalGeral = 0;
+      let maiorNome = '-';
+      let maiorValor = 0;
+      let fontesAtivas = 0;
+
+      estado.corretoras.forEach(c => {
+        const s = saldos[c.id] || 0;
+        totalGeral += s;
+        if (s > 0) fontesAtivas++;
+        if (s > maiorValor) {
+          maiorValor = s;
+          maiorNome = c.nome;
+        }
+      });
+
+      document.getElementById('cardTotalGeral').textContent = formatarMoeda(totalGeral);
+      document.getElementById('cardQtdFontes').textContent = `${fontesAtivas} de ${estado.corretoras.length} fontes com saldo`;
+      document.getElementById('cardTotalAportes').textContent = formatarMoeda(totalAportes);
+      document.getElementById('cardTotalRendimentos').textContent = formatarMoeda(totalRendimentos);
+      document.getElementById('cardTotalRendimentos').className = `text-2xl font-bold mt-2 ${totalRendimentos >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+
+      const pctMaior = totalGeral > 0 ? ((maiorValor / totalGeral) * 100).toFixed(1) : '0';
+      document.getElementById('cardMaiorPosicaoNome').textContent = maiorNome;
+      document.getElementById('cardMaiorPosicaoValor').textContent = `${formatarMoeda(maiorValor)} (${pctMaior}%)`;
+
+      const grid = document.getElementById('gridCorretoras');
+      grid.innerHTML = '';
+      estado.corretoras.forEach(c => {
+        const saldo = saldos[c.id] || 0;
+        const pct = totalGeral > 0 ? ((saldo / totalGeral) * 100).toFixed(1) : '0.0';
+        const card = document.createElement('div');
+        card.onclick = () => {
+          document.getElementById('filtroHistorico').value = c.id;
+          renderizarTabela();
+        };
+        card.className = 'card-dark rounded-xl p-4 cursor-pointer hover:border-slate-600 transition';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${c.cor}"></span>
+              <span class="text-xs font-semibold text-slate-300 truncate">${c.nome}</span>
+            </div>
+            <span class="text-[11px] text-slate-500">${pct}%</span>
+          </div>
+          <p class="text-base sm:text-lg font-bold text-white mt-3">${formatarMoeda(saldo)}</p>
+        `;
+        grid.appendChild(card);
+      });
+
+      renderizarGrafico(saldos, totalGeral);
+      renderizarTabela();
+    }
+
+    function renderizarGrafico(saldos, totalGeral) {
+      const ctx = document.getElementById('graficoCarteira').getContext('2d');
+      const msgSemDados = document.getElementById('msgSemDadosGrafico');
+      const legenda = document.getElementById('legendaGrafico');
+
+      if (chartInstance) chartInstance.destroy();
+
+      const ativos = estado.corretoras.filter(c => (saldos[c.id] || 0) > 0);
+      if (ativos.length === 0 || totalGeral <= 0) {
+        msgSemDados.classList.remove('hidden');
+        legenda.innerHTML = '';
+        return;
+      }
+
+      msgSemDados.classList.add('hidden');
+      chartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ativos.map(c => c.nome),
+          datasets: [{
+            data: ativos.map(c => saldos[c.id]),
+            backgroundColor: ativos.map(c => c.cor),
+            borderColor: '#131a2a',
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      legenda.innerHTML = ativos.map(c => {
+        const pct = ((saldos[c.id] / totalGeral) * 100).toFixed(1);
+        return `
+          <div class="flex items-center justify-between bg-slate-900/60 px-2.5 py-1.5 rounded-lg">
+            <div class="flex items-center gap-1.5 truncate">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${c.cor}"></span>
+              <span class="text-slate-300 truncate">${c.nome}</span>
+            </div>
+            <span class="text-slate-400 font-semibold ml-1">${pct}%</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderizarTabela() {
+      const tbody = document.getElementById('tabelaHistorico');
+      const filtro = document.getElementById('filtroHistorico').value;
+      const subtitulo = document.getElementById('subtituloFiltro');
+
+      const mapa = {};
+      estado.corretoras.forEach(c => mapa[c.id] = c);
+
+      let lista = [...estado.lancamentos].sort((a, b) => b.data.localeCompare(a.data) || b.criadoEm - a.criadoEm);
+      if (filtro !== 'TODAS') {
+        lista = lista.filter(l => l.corretoraId === filtro);
+        subtitulo.textContent = `Filtrado por: ${mapa[filtro]?.nome || filtro} (${lista.length})`;
+      } else {
+        subtitulo.textContent = `Mostrando todos os registros (${lista.length})`;
+      }
+
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 text-sm">Nenhum lançamento encontrado.</td></tr>`;
+        return;
+      }
+
+      const badges = {
+        aporte: '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-blue-500/10 text-blue-400">Aporte</span>',
+        rendimento: '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-400">Rendimento</span>',
+        resgate: '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-red-500/10 text-red-400">Resgate</span>',
+        saldo_atual: '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-amber-500/10 text-amber-400">Saldo Atual</span>'
+      };
+
+      tbody.innerHTML = lista.map(item => {
+        const corr = mapa[item.corretoraId] || { nome: 'Removida', cor: '#64748b' };
+        const sinal = item.tipo === 'resgate' ? '-' : '';
+        const corValor = item.tipo === 'resgate' ? 'text-red-400' : 'text-white';
+        return `
+          <tr class="hover:bg-slate-800/30 transition">
+            <td class="py-3 px-3 text-slate-300 whitespace-nowrap">${formatarDataBR(item.data)}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full" style="background-color: ${corr.cor}"></span>
+                <span class="font-medium text-slate-200">${corr.nome}</span>
+              </div>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">${badges[item.tipo] || item.tipo}</td>
+            <td class="py-3 px-3 text-slate-400">${item.obs || '-'}</td>
+            <td class="py-3 px-3 text-right font-semibold whitespace-nowrap ${corValor}">${sinal}${formatarMoeda(item.valor)}</td>
+            <td class="py-3 px-3 text-center">
+              <button onclick="excluirLancamento('${item.id}')" class="text-slate-500 hover:text-red-400 text-xs px-2 py-1">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function abrirModalCorretoras() {
+      renderizarListaModalCorretoras();
+      abrirModal('modalCorretoras');
+    }
+
+    function renderizarListaModalCorretoras() {
+      const ul = document.getElementById('listaCorretorasModal');
+      ul.innerHTML = estado.corretoras.map(c => `
+        <li class="flex items-center justify-between bg-slate-900/80 px-3.5 py-2.5 rounded-xl border border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="w-3 h-3 rounded-full" style="background-color: ${c.cor}"></span>
+            <span class="text-sm font-medium text-white">${c.nome}</span>
+          </div>
+          <button onclick="removerCorretora('${c.id}')" class="text-xs text-red-400 hover:text-red-300">Remover</button>
+        </li>
+      `).join('');
+    }
+
+    async function adicionarCorretora(e) {
+      e.preventDefault();
+      const nomeInput = document.getElementById('novaCorretoraNome');
+      const corInput = document.getElementById('novaCorretoraCor');
+      const nome = nomeInput.value.trim();
+      if (!nome) return;
+
+      const backup = JSON.parse(JSON.stringify(estado.corretoras));
+      const id = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString().slice(-4);
+      estado.corretoras.push({ id, nome, cor: corInput.value });
+
+      const ok = await salvarNoGitHub(`Adiciona fonte/corretora: ${nome}`);
+      if (!ok) {
+        estado.corretoras = backup;
+        return;
+      }
+
+      nomeInput.value = '';
+      renderizarListaModalCorretoras();
+      renderizarTudo();
+    }
+
+    async function removerCorretora(id) {
+      if (estado.lancamentos.some(l => l.corretoraId === id)) {
+        alert('Exclua os lançamentos dessa fonte antes de removê-la.');
+        return;
+      }
+      if (estado.corretoras.length <= 1) {
+        alert('Mantenha ao menos uma fonte cadastrada.');
+        return;
+      }
+      const backup = JSON.parse(JSON.stringify(estado.corretoras));
+      estado.corretoras = estado.corretoras.filter(c => c.id !== id);
+
+      const ok = await salvarNoGitHub(`Remove fonte/corretora: ${id}`);
+      if (!ok) {
+        estado.corretoras = backup;
+        return;
+      }
+      renderizarListaModalCorretoras();
+      renderizarTudo();
+    }
+
+    document.getElementById('inputData').valueAsDate = new Date();
+    renderizarTudo();
+  </script>
+</body>
+</html>
