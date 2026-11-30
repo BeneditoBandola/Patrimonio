@@ -153,8 +153,9 @@
 
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tipo de Registro</label>
-                <select id="selectTipo" required onchange="atualizarDicaTipo(); atualizarPreviaComparacao();" class="input-formal w-full rounded-lg px-3.5 py-2.5 text-sm font-medium">
-                  <option value="saldo_atual">Saldo do Dia (Posição Atual)</option>
+                <select id="selectTipo" required onchange="alternarModoLancamento()" class="input-formal w-full rounded-lg px-3.5 py-2.5 text-sm font-medium">
+                  <option value="saldo_atual">Saldo do Dia (Valor Único)</option>
+                  <option value="saldo_detalhado">Saldo Detalhado (Vários valores somados)</option>
                   <option value="aporte">+ Aporte (Entrada de capital)</option>
                   <option value="rendimento">+ Rendimento (Ganho / Juros)</option>
                   <option value="resgate">- Resgate (Saída de capital)</option>
@@ -162,10 +163,11 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- MODO VALOR ÚNICO -->
+            <div id="blocoValorUnico" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label id="labelValor" class="block text-xs font-semibold text-slate-700 mb-1.5">Saldo Atual na Fonte (R$)</label>
-                <input type="text" id="inputValor" required placeholder="0,00" oninput="mascaraMoeda(this); atualizarPreviaComparacao();" class="input-formal w-full rounded-lg px-3.5 py-2.5 text-sm font-bold text-slate-900" />
+                <input type="text" id="inputValor" placeholder="0,00" oninput="mascaraMoeda(this); atualizarPreviaComparacao();" class="input-formal w-full rounded-lg px-3.5 py-2.5 text-sm font-bold text-slate-900" />
               </div>
 
               <div>
@@ -191,9 +193,29 @@
               </div>
             </div>
 
+            <!-- MODO DETALHADO (VÁRIOS VALORES QUEBRADOS) -->
+            <div id="blocoItensDetalhados" class="hidden bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-bold text-slate-800">Composição da Posição (Soma Automática)</p>
+                  <p class="text-[11px] text-slate-500">Informe os valores separados (ex: Fundos, Renda Fixa, Bolsa, Tesouro)</p>
+                </div>
+                <button type="button" onclick="adicionarLinhaItem()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                  + Adicionar Linha
+                </button>
+              </div>
+
+              <div id="listaLinhasDetalhadas" class="space-y-2"></div>
+
+              <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-600">Total Somado dos Itens:</span>
+                <span id="totalSomaDetalhada" class="text-base font-bold text-slate-900">R$ 0,00</span>
+              </div>
+            </div>
+
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Observação (Opcional)</label>
-              <input type="text" id="inputObs" placeholder="Ex: Fechamento do dia, Tesouro Selic, CDB..." class="input-formal w-full rounded-lg px-3.5 py-2.5 text-sm" />
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Observação Geral (Opcional)</label>
+              <input type="text" id="inputObs" placeholder="Ex: Fechamento do dia, posição consolidada..." class="input-formal w-full rounded-lg px-3.5 py-2.5 text-sm" />
             </div>
 
             <div id="caixaPrevia" class="text-xs text-slate-700 bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-1">
@@ -246,7 +268,7 @@
                 <th class="py-3 px-3 text-right">Saldo Anterior</th>
                 <th class="py-3 px-3 text-right">Saldo / Valor</th>
                 <th class="py-3 px-3 text-right">Variação</th>
-                <th class="py-3 px-3">Observação</th>
+                <th class="py-3 px-3">Detalhamento / Obs.</th>
                 <th class="py-3 px-3 text-center">Ação</th>
               </tr>
             </thead>
@@ -268,11 +290,11 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Usuário do GitHub</label>
-          <input type="text" id="cfgOwner" placeholder="Ex: BeneditoBandola" class="input-formal w-full rounded-lg px-3 py-2 text-sm" />
+          <input type="text" id="cfgOwner" value="BeneditoBandola" class="input-formal w-full rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Nome do Repositório</label>
-          <input type="text" id="cfgRepo" placeholder="Ex: Patrimonio" class="input-formal w-full rounded-lg px-3 py-2 text-sm" />
+          <input type="text" id="cfgRepo" value="Patrimonio" class="input-formal w-full rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Arquivo JSON no Repositório</label>
@@ -291,7 +313,7 @@
     </div>
   </div>
 
-  <!-- Modal Corretoras -->
+  <!-- Modal Corretoras com Seletor de Ícone -->
   <div id="modalCorretoras" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
     <div class="card-formal rounded-xl max-w-lg w-full p-6 space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
@@ -304,9 +326,30 @@
           <input type="text" id="novaCorretoraNome" required placeholder="Nome da corretora ou fonte..." class="input-formal flex-1 rounded-lg px-3 py-2 text-sm" />
           <input type="color" id="novaCorretoraCor" value="#1e3a8a" title="Cor de destaque" class="h-10 w-12 rounded-lg bg-white border border-slate-300 cursor-pointer p-1" />
         </div>
-        <div class="flex gap-2">
-          <input type="text" id="novaCorretoraIcone" placeholder="Arquivo de logo na raiz (ex: logo btg.png)" class="input-formal flex-1 rounded-lg px-3 py-2 text-xs" />
-          <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">Adicionar</button>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Selecionar logo existente</label>
+            <select id="selectLogoExistente" onchange="aoSelecionarLogoExistente(this.value)" class="input-formal w-full rounded-lg px-2.5 py-2 text-xs">
+              <option value="">-- Escolher arquivo de logo --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ou escolher imagem do PC</label>
+            <label class="w-full px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold cursor-pointer flex items-center justify-center transition">
+              Escolher Arquivo
+              <input type="file" id="inputArquivoIcone" accept="image/*" class="hidden" onchange="aoEscolherArquivoIcone(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div id="previewNovoIcone" class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 text-xs font-bold text-slate-400">
+            ?
+          </div>
+          <input type="text" id="novaCorretoraIcone" placeholder="Nome do arquivo na raiz (ex: logo nuinvest.png)"
+                 oninput="atualizarPreviewNovoIcone()" class="input-formal flex-1 rounded-lg px-3 py-2 text-xs" />
+          <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shrink-0">Adicionar</button>
         </div>
       </form>
 
@@ -320,6 +363,7 @@
 
   <script>
     const SENHA_ACESSO = '130636';
+    const CONFIG_CACHE_KEY = 'patrimonio_gh_meta_v1';
 
     function verificarSenha(e) {
       e.preventDefault();
@@ -361,6 +405,15 @@
       cripto: 'logocripto.png'
     };
 
+    const LOGOS_DISPONIVEIS = [
+      'logo xp.jpg',
+      'logotipo nubank.png',
+      'logo caixinha turbo.jpg',
+      'logo c6.png',
+      'logo rico.png',
+      'logocripto.png'
+    ];
+
     const CORRETORAS_PADRAO = [
       { id: 'xp', nome: 'XP Investimentos', cor: '#ca8a04', icone: 'logo xp.jpg' },
       { id: 'nubank', nome: 'Nubank', cor: '#7e22ce', icone: 'logotipo nubank.png' },
@@ -370,10 +423,11 @@
       { id: 'cripto', nome: 'Cripto', cor: '#059669', icone: 'logocripto.png' }
     ];
 
+    const metaSalva = JSON.parse(localStorage.getItem(CONFIG_CACHE_KEY) || '{}');
     let configGH = {
-      owner: '',
-      repo: '',
-      path: 'dados.json',
+      owner: metaSalva.owner || 'BeneditoBandola',
+      repo: metaSalva.repo || 'Patrimonio',
+      path: metaSalva.path || 'dados.json',
       token: '',
       sha: null
     };
@@ -385,6 +439,132 @@
     };
 
     let chartInstance = null;
+
+    function preencherOpcoesLogos() {
+      const select = document.getElementById('selectLogoExistente');
+      const opcoes = new Set(LOGOS_DISPONIVEIS);
+      estado.corretoras.forEach(c => {
+        if (c.icone) opcoes.add(c.icone);
+      });
+      select.innerHTML = '<option value="">-- Escolher arquivo de logo --</option>' +
+        Array.from(opcoes).map(arq => `<option value="${arq}">${arq}</option>`).join('');
+    }
+
+    function aoSelecionarLogoExistente(valor) {
+      if (valor) {
+        document.getElementById('novaCorretoraIcone').value = valor;
+      }
+      atualizarPreviewNovoIcone();
+    }
+
+    function aoEscolherArquivoIcone(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById('novaCorretoraIcone').value = file.name;
+      atualizarPreviewNovoIcone();
+    }
+
+    function atualizarPreviewNovoIcone() {
+      const arq = document.getElementById('novaCorretoraIcone').value.trim();
+      const box = document.getElementById('previewNovoIcone');
+      if (!arq) {
+        box.innerHTML = '?';
+        return;
+      }
+      const srcSeguro = encodeURI(arq);
+      box.innerHTML = `<img src="${srcSeguro}" alt="Preview" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='IMG';" />`;
+    }
+
+    const CATEGORIAS_SUGERIDAS = [
+      'Fundos de Investimento',
+      'Renda Fixa',
+      'Bolsa de Valores',
+      'Tesouro Direto'
+    ];
+
+    function inicializarLinhasDetalhadas() {
+      const container = document.getElementById('listaLinhasDetalhadas');
+      container.innerHTML = '';
+      CATEGORIAS_SUGERIDAS.forEach(cat => adicionarLinhaItem(cat, ''));
+      calcularTotalDetalhado();
+    }
+
+    function adicionarLinhaItem(descricao = '', valorStr = '') {
+      const container = document.getElementById('listaLinhasDetalhadas');
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2 item-detalhado-row';
+      row.innerHTML = `
+        <input type="text" placeholder="Categoria / Ativo (ex: Tesouro Direto)" value="${descricao}"
+               class="input-formal flex-1 rounded-lg px-3 py-2 text-xs font-medium item-desc" />
+        <input type="text" placeholder="0,00" value="${valorStr}"
+               oninput="mascaraMoeda(this); calcularTotalDetalhado();"
+               class="input-formal w-32 sm:w-36 rounded-lg px-3 py-2 text-xs font-bold text-right item-val" />
+        <button type="button" onclick="this.parentElement.remove(); calcularTotalDetalhado();" title="Remover linha"
+                class="text-slate-400 hover:text-red-600 px-1.5 py-1 text-sm font-bold">&times;</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function obterItensDetalhados() {
+      const rows = document.querySelectorAll('.item-detalhado-row');
+      const itens = [];
+      let soma = 0;
+      rows.forEach(row => {
+        const desc = row.querySelector('.item-desc').value.trim();
+        const val = parseMoeda(row.querySelector('.item-val').value);
+        if (val > 0 || desc !== '') {
+          if (val > 0) {
+            itens.push({ categoria: desc || 'Item', valor: val });
+            soma += val;
+          }
+        }
+      });
+      return { itens, soma };
+    }
+
+    function calcularTotalDetalhado() {
+      const { soma } = obterItensDetalhados();
+      document.getElementById('totalSomaDetalhada').textContent = formatarMoeda(soma);
+      atualizarPreviaComparacao();
+    }
+
+    function alternarModoLancamento() {
+      const tipo = document.getElementById('selectTipo').value;
+      const inputValor = document.getElementById('inputValor');
+      const blocoItens = document.getElementById('blocoItensDetalhados');
+      const dica = document.getElementById('dicaTipo');
+      const label = document.getElementById('labelValor');
+
+      if (tipo === 'saldo_detalhado') {
+        inputValor.disabled = true;
+        inputValor.value = '';
+        inputValor.placeholder = 'Calculado pelos itens abaixo';
+        blocoItens.classList.remove('hidden');
+        if (document.querySelectorAll('.item-detalhado-row').length === 0) {
+          inicializarLinhasDetalhadas();
+        }
+        label.textContent = 'Valor Único (Desativado neste modo)';
+        dica.textContent = 'Soma todos os valores preenchidos abaixo e salva tanto o total da corretora quanto cada categoria detalhada no dados.json.';
+      } else {
+        inputValor.disabled = false;
+        inputValor.placeholder = '0,00';
+        blocoItens.classList.add('hidden');
+        if (tipo === 'saldo_atual') {
+          label.textContent = 'Saldo Atual na Fonte (R$)';
+          dica.textContent = 'Registra o saldo da fonte na data informada e compara automaticamente com o registro anterior.';
+        } else if (tipo === 'aporte') {
+          label.textContent = 'Valor do Aporte (R$)';
+          dica.textContent = 'Soma o valor ao saldo da fonte na data informada e registra a entrada no histórico.';
+        } else if (tipo === 'rendimento') {
+          label.textContent = 'Valor do Rendimento (R$)';
+          dica.textContent = 'Soma o rendimento ao saldo da fonte e destaca o ganho no comparativo.';
+        } else {
+          label.textContent = 'Valor do Resgate (R$)';
+          dica.textContent = 'Subtrai o valor resgatado do saldo da fonte e registra a saída.';
+        }
+      }
+      atualizarPreviaComparacao();
+    }
 
     function mascaraDataBR(input) {
       let v = input.value.replace(/\D/g, '').slice(0, 8);
@@ -490,6 +670,13 @@
         alert('Preencha usuário, repositório e token.');
         return;
       }
+
+      localStorage.setItem(CONFIG_CACHE_KEY, JSON.stringify({
+        owner: configGH.owner,
+        repo: configGH.repo,
+        path: configGH.path
+      }));
+
       fecharModal('modalConfig');
       carregarDoGitHub();
     }
@@ -515,7 +702,7 @@
     async function carregarDoGitHub() {
       const statusEl = document.getElementById('statusConexao');
       if (!configGH.owner || !configGH.repo || !configGH.token) {
-        statusEl.textContent = 'Clique em "Configurar GitHub" para conectar ao arquivo JSON';
+        statusEl.textContent = 'Clique em "Configurar GitHub" e cole seu Token para conectar';
         statusEl.className = 'text-xs text-amber-700 font-medium';
         renderizarTudo();
         return;
@@ -565,7 +752,7 @@
 
     async function salvarNoGitHub(mensagemCommit = 'Atualiza dados.json de investimentos') {
       if (!configGH.owner || !configGH.repo || !configGH.token) {
-        alert('Configure primeiro os dados do GitHub no botão "Configurar GitHub".');
+        alert('Configure primeiro o Token do GitHub no botão "Configurar GitHub".');
         abrirModalConfig();
         return false;
       }
@@ -638,24 +825,8 @@
       return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
     }
 
-    function atualizarDicaTipo() {
-      const tipo = document.getElementById('selectTipo').value;
-      const dica = document.getElementById('dicaTipo');
-      const label = document.getElementById('labelValor');
-
-      if (tipo === 'saldo_atual') {
-        label.textContent = 'Saldo Atual na Fonte (R$)';
-        dica.textContent = 'Registra o saldo da fonte na data informada e compara automaticamente com o registro anterior.';
-      } else if (tipo === 'aporte') {
-        label.textContent = 'Valor do Aporte (R$)';
-        dica.textContent = 'Soma o valor ao saldo da fonte na data informada e registra a entrada no histórico.';
-      } else if (tipo === 'rendimento') {
-        label.textContent = 'Valor do Rendimento (R$)';
-        dica.textContent = 'Soma o rendimento ao saldo da fonte e destaca o ganho no comparativo.';
-      } else {
-        label.textContent = 'Valor do Resgate (R$)';
-        dica.textContent = 'Subtrai o valor resgatado do saldo da fonte e registra a saída.';
-      }
+    function isTipoSaldoTotal(tipo) {
+      return tipo === 'saldo_atual' || tipo === 'saldo_detalhado';
     }
 
     function processarComparativos() {
@@ -688,7 +859,7 @@
         let saldoDepois = saldoAntes;
         let variacaoItem = 0;
 
-        if (item.tipo === 'saldo_atual') {
+        if (isTipoSaldoTotal(item.tipo)) {
           saldoDepois = item.valor;
           variacaoItem = saldoDepois - saldoAntes;
         } else if (item.tipo === 'aporte' || item.tipo === 'rendimento') {
@@ -757,27 +928,38 @@
     function atualizarPreviaComparacao() {
       const cid = document.getElementById('selectCorretora').value;
       const tipo = document.getElementById('selectTipo').value;
-      const valorDigitado = parseMoeda(document.getElementById('inputValor').value);
       const dataISO = parseDataBRParaISO(document.getElementById('inputDataTexto').value);
       const previaEl = document.getElementById('previaComparacao');
+
+      let valorDigitado = 0;
+      let temValor = false;
+
+      if (tipo === 'saldo_detalhado') {
+        const { soma, itens } = obterItensDetalhados();
+        valorDigitado = soma;
+        temValor = itens.length > 0;
+      } else {
+        valorDigitado = parseMoeda(document.getElementById('inputValor').value);
+        temValor = document.getElementById('inputValor').value !== '';
+      }
 
       let saldoBaseNaData = 0;
       const ordenados = [...estado.lancamentos].sort((a, b) => a.data.localeCompare(b.data) || (a.criadoEm || 0) - (b.criadoEm || 0));
       ordenados.forEach(item => {
         if (item.corretoraId !== cid) return;
         if (dataISO && item.data > dataISO) return;
-        if (item.tipo === 'saldo_atual') saldoBaseNaData = item.valor;
+        if (isTipoSaldoTotal(item.tipo)) saldoBaseNaData = item.valor;
         else if (item.tipo === 'aporte' || item.tipo === 'rendimento') saldoBaseNaData += item.valor;
         else if (item.tipo === 'resgate') saldoBaseNaData -= item.valor;
       });
 
-      if (!cid || document.getElementById('inputValor').value === '') {
+      if (!cid || !temValor) {
         previaEl.textContent = `Saldo registrado nesta fonte${dataISO ? ' até ' + formatarDataBR(dataISO) : ''}: ${formatarMoeda(saldoBaseNaData)}`;
         return;
       }
 
       let novoSaldo = saldoBaseNaData;
-      if (tipo === 'saldo_atual') novoSaldo = valorDigitado;
+      if (isTipoSaldoTotal(tipo)) novoSaldo = valorDigitado;
       else if (tipo === 'aporte' || tipo === 'rendimento') novoSaldo = saldoBaseNaData + valorDigitado;
       else if (tipo === 'resgate') novoSaldo = saldoBaseNaData - valorDigitado;
 
@@ -790,7 +972,6 @@
       e.preventDefault();
       const corretoraId = document.getElementById('selectCorretora').value;
       const tipo = document.getElementById('selectTipo').value;
-      const valor = parseMoeda(document.getElementById('inputValor').value);
       const dataBR = document.getElementById('inputDataTexto').value;
       const dataISO = parseDataBRParaISO(dataBR);
       const obs = document.getElementById('inputObs').value.trim();
@@ -801,13 +982,27 @@
         return;
       }
 
-      if (valor <= 0 && tipo !== 'saldo_atual') {
-        alert('Informe um valor maior que zero.');
-        return;
+      let valor = 0;
+      let detalhes = null;
+
+      if (tipo === 'saldo_detalhado') {
+        const res = obterItensDetalhados();
+        if (res.itens.length === 0) {
+          alert('Preencha pelo menos um item com valor maior que zero na composição.');
+          return;
+        }
+        valor = res.soma;
+        detalhes = res.itens;
+      } else {
+        valor = parseMoeda(document.getElementById('inputValor').value);
+        if (valor <= 0 && tipo !== 'saldo_atual') {
+          alert('Informe um valor maior que zero.');
+          return;
+        }
       }
 
       const backupAnterior = JSON.parse(JSON.stringify(estado.lancamentos));
-      estado.lancamentos.push({
+      const novoRegistro = {
         id: 'tx_' + Date.now(),
         corretoraId,
         tipo,
@@ -815,7 +1010,12 @@
         data: dataISO,
         obs,
         criadoEm: Date.now()
-      });
+      };
+      if (detalhes) {
+        novoRegistro.detalhes = detalhes;
+      }
+
+      estado.lancamentos.push(novoRegistro);
 
       const ok = await salvarNoGitHub(`Registro (${tipo}) em ${dataBR}`);
       if (!ok) {
@@ -825,6 +1025,9 @@
 
       document.getElementById('inputValor').value = '';
       document.getElementById('inputObs').value = '';
+      if (tipo === 'saldo_detalhado') {
+        inicializarLinhasDetalhadas();
+      }
       renderizarTudo();
     }
 
@@ -1034,6 +1237,7 @@
 
       const badges = {
         saldo_atual: '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">Saldo do Dia</span>',
+        saldo_detalhado: '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Saldo Detalhado</span>',
         aporte: '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">Aporte</span>',
         rendimento: '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Rendimento</span>',
         resgate: '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-red-50 text-red-700 border border-red-200">Resgate</span>'
@@ -1044,6 +1248,15 @@
         const diff = item.variacaoItem || 0;
         const sinal = diff > 0 ? '+' : '';
         const corDiff = diff > 0 ? 'text-emerald-700' : (diff < 0 ? 'text-red-700' : 'text-slate-500');
+
+        let textoDetalhes = item.obs || '';
+        if (Array.isArray(item.detalhes) && item.detalhes.length > 0) {
+          const resumoItens = item.detalhes.map(d => `${d.categoria}: ${formatarMoeda(d.valor)}`).join(' | ');
+          textoDetalhes = textoDetalhes
+            ? `${textoDetalhes} — <span class="text-xs text-slate-500">${resumoItens}</span>`
+            : `<span class="text-xs text-slate-600">${resumoItens}</span>`;
+        }
+        if (!textoDetalhes) textoDetalhes = '-';
 
         return `
           <tr class="hover:bg-slate-50 transition">
@@ -1056,9 +1269,9 @@
             </td>
             <td class="py-3 px-3 whitespace-nowrap">${badges[item.tipo] || item.tipo}</td>
             <td class="py-3 px-3 text-right text-slate-500 whitespace-nowrap">${formatarMoeda(item.saldoAntes)}</td>
-            <td class="py-3 px-3 text-right font-bold text-slate-900 whitespace-nowrap">${formatarMoeda(item.tipo === 'saldo_atual' ? item.saldoDepois : item.valor)}</td>
+            <td class="py-3 px-3 text-right font-bold text-slate-900 whitespace-nowrap">${formatarMoeda(isTipoSaldoTotal(item.tipo) ? item.saldoDepois : item.valor)}</td>
             <td class="py-3 px-3 text-right font-semibold whitespace-nowrap ${corDiff}">${sinal}${formatarMoeda(diff)}</td>
-            <td class="py-3 px-3 text-slate-600">${item.obs || '-'}</td>
+            <td class="py-3 px-3 text-slate-600">${textoDetalhes}</td>
             <td class="py-3 px-3 text-center">
               <button onclick="excluirLancamento('${item.id}')" class="text-slate-400 hover:text-red-600 text-xs font-medium px-2 py-1">Excluir</button>
             </td>
@@ -1068,6 +1281,8 @@
     }
 
     function abrirModalCorretoras() {
+      preencherOpcoesLogos();
+      atualizarPreviewNovoIcone();
       renderizarListaModalCorretoras();
       abrirModal('modalCorretoras');
     }
@@ -1112,6 +1327,9 @@
 
       nomeInput.value = '';
       iconeInput.value = '';
+      document.getElementById('selectLogoExistente').value = '';
+      atualizarPreviewNovoIcone();
+      preencherOpcoesLogos();
       renderizarListaModalCorretoras();
       renderizarTudo();
     }
@@ -1141,8 +1359,9 @@
       desbloquearInterface();
     }
 
+    document.getElementById('nomeArquivoLabel').textContent = configGH.path;
     definirDataAtalho(0);
-    atualizarDicaTipo();
+    alternarModoLancamento();
     renderizarTudo();
   </script>
 </body>
