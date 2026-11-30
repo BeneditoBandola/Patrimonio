@@ -60,7 +60,7 @@
     </div>
   </div>
 
-  <!-- CONTEÚDO DO PAINEL (OCULTO ATÉ DESBLOQUEAR) -->
+  <!-- CONTEÚDO DO PAINEL -->
   <div id="conteudoProtegido" class="hidden flex-1 flex-col">
 
     <!-- Cabeçalho Formal -->
@@ -82,9 +82,6 @@
           </button>
           <button onclick="abrirModalCorretoras()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-medium border border-slate-300 transition">
             Corretoras / Fontes
-          </button>
-          <button onclick="abrirModalSenha()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-medium border border-slate-300 transition">
-            Senha
           </button>
           <button onclick="abrirModalConfig()" class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition">
             Configurar GitHub
@@ -294,37 +291,6 @@
     </div>
   </div>
 
-  <!-- Modal Alterar Senha -->
-  <div id="modalSenha" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
-    <div class="card-formal rounded-xl max-w-md w-full p-6 space-y-4">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-        <h3 class="text-base font-bold text-slate-900">Gerar / Alterar Senha de Acesso</h3>
-        <button onclick="fecharModal('modalSenha')" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
-      </div>
-
-      <form onsubmit="gerarHashNovaSenha(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Digite a nova senha desejada</label>
-          <input type="password" id="novaSenhaInput" required placeholder="Nova senha..." class="input-formal w-full rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <button type="submit" class="w-full py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">
-          Gerar Código de Proteção (Hash)
-        </button>
-      </form>
-
-      <div id="resultadoHashBox" class="hidden bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
-        <p class="text-xs text-slate-600">
-          Para tornar esta senha permanente em qualquer aparelho, substitua o valor de <code class="font-bold">SENHA_PADRAO_HASH</code> no seu <code>index.html</code> por:
-        </p>
-        <input type="text" id="outputNovoHash" readonly onclick="this.select()" class="input-formal w-full rounded px-2.5 py-1.5 text-xs font-mono bg-white" />
-      </div>
-
-      <div class="pt-2 border-t border-slate-100 flex justify-end">
-        <button onclick="fecharModal('modalSenha')" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">Fechar</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Modal Corretoras -->
   <div id="modalCorretoras" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
     <div class="card-formal rounded-xl max-w-lg w-full p-6 space-y-4">
@@ -353,25 +319,13 @@
   </div>
 
   <script>
-    // Hash SHA-256 da senha inicial "2026"
-    // Use o botão "Senha" no painel para gerar o hash da sua senha definitiva e cole aqui:
-    const SENHA_PADRAO_HASH = '535fa30d7e25dd8a49f1536779734ec8286108d115da5045d77f3b4185d8f790';
+    const SENHA_ACESSO = '130636';
 
-    async function calcularSHA256(texto) {
-      const encoder = new TextEncoder();
-      const data = encoder.encode(texto);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    async function verificarSenha(e) {
+    function verificarSenha(e) {
       e.preventDefault();
-      const digitada = document.getElementById('inputSenhaAcesso').value;
-      const hashDigitado = await calcularSHA256(digitada);
-      const hashAtivo = sessionStorage.getItem('hash_senha_sessao') || SENHA_PADRAO_HASH;
+      const digitada = document.getElementById('inputSenhaAcesso').value.trim();
 
-      if (hashDigitado === hashAtivo) {
+      if (digitada === SENHA_ACESSO) {
         sessionStorage.setItem('painel_autenticado', '1');
         document.getElementById('erroSenha').classList.add('hidden');
         document.getElementById('inputSenhaAcesso').value = '';
@@ -396,22 +350,6 @@
       conteudo.classList.remove('flex');
       document.getElementById('telaBloqueio').classList.remove('hidden');
       document.getElementById('inputSenhaAcesso').focus();
-    }
-
-    function abrirModalSenha() {
-      document.getElementById('novaSenhaInput').value = '';
-      document.getElementById('resultadoHashBox').classList.add('hidden');
-      abrirModal('modalSenha');
-    }
-
-    async function gerarHashNovaSenha(e) {
-      e.preventDefault();
-      const nova = document.getElementById('novaSenhaInput').value;
-      if (!nova) return;
-      const novoHash = await calcularSHA256(nova);
-      sessionStorage.setItem('hash_senha_sessao', novoHash);
-      document.getElementById('outputNovoHash').value = novoHash;
-      document.getElementById('resultadoHashBox').classList.remove('hidden');
     }
 
     const ICONES_PADRAO_MAP = {
