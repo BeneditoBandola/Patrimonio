@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-02T07:19:28.542Z",
+  "atualizadoEm": "2026-12-02T07:28:47.321Z",
   "corretoras": [
     {
       "id": "xp",
@@ -234,33 +234,6 @@
       "data": "2026-12-02",
       "obs": "",
       "criadoEm": 1796195311449
-    },
-    {
-      "id": "tx_1796195564117",
-      "corretoraId": "nubank_turbo",
-      "tipo": "saldo_detalhado",
-      "valor": 43399.61,
-      "data": "2026-12-02",
-      "obs": "",
-      "criadoEm": 1796195564118,
-      "detalhes": [
-        {
-          "categoria": "Fundos de Investimento",
-          "valor": 36369.47
-        },
-        {
-          "categoria": "Renda Fixa",
-          "valor": 5190.61
-        },
-        {
-          "categoria": "Bolsa de Valores",
-          "valor": 1759
-        },
-        {
-          "categoria": "Tesouro Direto",
-          "valor": 80.53
-        }
-      ]
     },
     {
       "id": "tx_1796195745700",
