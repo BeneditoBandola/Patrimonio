@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-04T07:27:27.314Z",
+  "atualizadoEm": "2026-12-04T09:23:03.192Z",
   "corretoras": [
     {
       "id": "xp",
@@ -347,7 +347,7 @@
       "id": "tx_1796312552828",
       "corretoraId": "nu_invest_4677",
       "tipo": "saldo_detalhado",
-      "valor": 43549.88999999999,
+      "valor": 43331.38999999999,
       "data": "2026-12-03",
       "obs": "",
       "criadoEm": 1796312552829,
@@ -366,7 +366,7 @@
         },
         {
           "categoria": "Tesouro Direto",
-          "valor": 299.07
+          "valor": 80.57
         }
       ]
     },
