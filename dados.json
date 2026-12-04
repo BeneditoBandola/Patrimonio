@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-04T07:25:28.645Z",
+  "atualizadoEm": "2026-12-04T07:26:23.765Z",
   "corretoras": [
     {
       "id": "xp",
@@ -432,6 +432,15 @@
       "data": "2026-12-04",
       "obs": "",
       "criadoEm": 1796369128643
+    },
+    {
+      "id": "tx_1796369183765",
+      "corretoraId": "rico",
+      "tipo": "saldo_atual",
+      "valor": 12766.76,
+      "data": "2026-12-04",
+      "obs": "",
+      "criadoEm": 1796369183765
     }
   ]
 }
