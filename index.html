@@ -98,6 +98,10 @@
                 class="py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-slate-900 text-slate-900 whitespace-nowrap transition">
           Visão Geral
         </button>
+        <button id="abaBtnMesExercicio" onclick="trocarAba('mes_exercicio')"
+                class="py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+          Mês em Exercício
+        </button>
         <button id="abaBtnDetalhes" onclick="trocarAba('detalhes_individuais')"
                 class="py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
           Detalhes Individuais
@@ -290,7 +294,80 @@
       </section>
     </main>
 
-    <!-- ABA 2: DETALHES INDIVIDUAIS -->
+    <!-- ABA 2: MÊS EM EXERCÍCIO -->
+    <main id="abaConteudoMesExercicio" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card-formal rounded-xl p-5">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Resultado do Mês</p>
+          <p id="cardResultadoMesValor" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">R$ 0,00</p>
+          <p id="cardResultadoMesPct" class="text-xs font-semibold text-slate-500 mt-2">Competência atual</p>
+        </div>
+
+        <div class="card-formal rounded-xl p-5">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Saldo Anterior ao Mês</p>
+          <p id="cardSaldoInicioMes" class="text-2xl font-bold text-slate-900 mt-2">R$ 0,00</p>
+          <p id="cardCompetenciaMes" class="text-xs text-slate-500 mt-2">Mês em exercício</p>
+        </div>
+
+        <div class="card-formal rounded-xl p-5">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Saldo Atual no Mês</p>
+          <p id="cardSaldoAtualMes" class="text-2xl font-bold text-slate-900 mt-2">R$ 0,00</p>
+          <p id="cardQtdLancamentosMes" class="text-xs text-slate-500 mt-2">0 lançamento(s) no mês</p>
+        </div>
+
+        <div class="card-formal rounded-xl p-5">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Movimentações do Mês</p>
+          <p id="cardFluxoMes" class="text-base font-bold text-slate-900 mt-2">Aportes: R$ 0,00</p>
+          <p id="cardFluxoMesSecundario" class="text-xs text-slate-600 mt-2">Rend.: R$ 0,00 · Resg.: R$ 0,00</p>
+        </div>
+      </section>
+
+      <section class="card-formal rounded-xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+          <div>
+            <h2 id="tituloGraficoMes" class="text-base font-bold text-slate-900">Evolução no Mês em Exercício</h2>
+            <p class="text-xs text-slate-500">Consolidado diário dentro do mês atual</p>
+          </div>
+        </div>
+        <div class="relative h-64 w-full flex items-center justify-center">
+          <canvas id="graficoMesExercicio"></canvas>
+          <p id="msgSemDadosMes" class="text-xs text-slate-400 hidden">Sem lançamentos registrados no mês em exercício</p>
+        </div>
+      </section>
+
+      <section class="card-formal rounded-xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-3 mb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Lançamentos do Mês em Exercício</h2>
+            <p id="subtituloFiltroMes" class="text-xs text-slate-500">Mostrando registros do mês atual</p>
+          </div>
+          <select id="filtroHistoricoMes" onchange="renderizarAbaMesExercicio()" class="input-formal rounded-lg px-3 py-1.5 text-xs font-medium">
+            <option value="TODAS">Todas as fontes</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/70">
+                <th class="py-3 px-3">Data</th>
+                <th class="py-3 px-3">Fonte</th>
+                <th class="py-3 px-3">Tipo</th>
+                <th class="py-3 px-3 text-right">Saldo Anterior</th>
+                <th class="py-3 px-3 text-right">Saldo / Valor</th>
+                <th class="py-3 px-3 text-right">Variação</th>
+                <th class="py-3 px-3">Detalhamento / Obs.</th>
+                <th class="py-3 px-3 text-center">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaHistoricoMes" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- ABA 3: DETALHES INDIVIDUAIS -->
     <main id="abaConteudoDetalhes" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
       <!-- Crescimento ou Decréscimo por Corretora -->
@@ -541,20 +618,26 @@
     function trocarAba(novaAba) {
       abaAtiva = novaAba;
       const btnGeral = document.getElementById('abaBtnVisaoGeral');
+      const btnMes = document.getElementById('abaBtnMesExercicio');
       const btnDet = document.getElementById('abaBtnDetalhes');
       const contGeral = document.getElementById('abaConteudoVisaoGeral');
+      const contMes = document.getElementById('abaConteudoMesExercicio');
       const contDet = document.getElementById('abaConteudoDetalhes');
 
-      if (novaAba === 'visao_geral') {
-        btnGeral.className = 'py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-slate-900 text-slate-900 whitespace-nowrap transition';
-        btnDet.className = 'py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition';
-        contGeral.classList.remove('hidden');
-        contDet.classList.add('hidden');
-      } else {
-        btnDet.className = 'py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-slate-900 text-slate-900 whitespace-nowrap transition';
-        btnGeral.className = 'py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition';
-        contGeral.classList.add('hidden');
-        contDet.classList.remove('hidden');
+      const estiloInativo = 'py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition';
+      const estiloAtivo = 'py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 border-slate-900 text-slate-900 whitespace-nowrap transition';
+
+      btnGeral.className = novaAba === 'visao_geral' ? estiloAtivo : estiloInativo;
+      btnMes.className = novaAba === 'mes_exercicio' ? estiloAtivo : estiloInativo;
+      btnDet.className = novaAba === 'detalhes_individuais' ? estiloAtivo : estiloInativo;
+
+      contGeral.classList.toggle('hidden', novaAba !== 'visao_geral');
+      contMes.classList.toggle('hidden', novaAba !== 'mes_exercicio');
+      contDet.classList.toggle('hidden', novaAba !== 'detalhes_individuais');
+
+      if (novaAba === 'mes_exercicio') {
+        renderizarAbaMesExercicio();
+      } else if (novaAba === 'detalhes_individuais') {
         renderizarAbaDetalhesIndividuais();
       }
     }
@@ -646,6 +729,7 @@
     };
 
     let chartInstance = null;
+    let chartMesInstance = null;
     let chartCorretoraInstance = null;
 
     function preencherOpcoesLogos() {
@@ -1538,17 +1622,20 @@
     function renderizarSelects() {
       const selectForm = document.getElementById('selectCorretora');
       const filtroHist = document.getElementById('filtroHistorico');
+      const filtroHistMes = document.getElementById('filtroHistoricoMes');
       const selectDetCorr = document.getElementById('selectCorretoraDetalhe');
       const filtroListaInd = document.getElementById('filtroListaIndividual');
 
       const atualForm = selectForm.value;
       const atualFiltro = filtroHist.value;
+      const atualFiltroMes = filtroHistMes.value;
       const atualDetCorr = selectDetCorr.value;
       const atualListaInd = filtroListaInd.value;
 
       selectForm.innerHTML = '';
       selectDetCorr.innerHTML = '';
       filtroHist.innerHTML = '<option value="TODAS">Todas as fontes</option>';
+      filtroHistMes.innerHTML = '<option value="TODAS">Todas as fontes</option>';
       filtroListaInd.innerHTML = '<option value="TODAS">Todas as fontes</option>';
 
       estado.corretoras.forEach(c => {
@@ -1561,6 +1648,11 @@
         o2.value = c.id;
         o2.textContent = c.nome;
         filtroHist.appendChild(o2);
+
+        const o2m = document.createElement('option');
+        o2m.value = c.id;
+        o2m.textContent = c.nome;
+        filtroHistMes.appendChild(o2m);
 
         const o3 = document.createElement('option');
         o3.value = c.id;
@@ -1575,6 +1667,7 @@
 
       if (estado.corretoras.some(c => c.id === atualForm)) selectForm.value = atualForm;
       if (atualFiltro === 'TODAS' || estado.corretoras.some(c => c.id === atualFiltro)) filtroHist.value = atualFiltro;
+      if (atualFiltroMes === 'TODAS' || estado.corretoras.some(c => c.id === atualFiltroMes)) filtroHistMes.value = atualFiltroMes;
       if (estado.corretoras.some(c => c.id === atualDetCorr)) selectDetCorr.value = atualDetCorr;
       if (atualListaInd === 'TODAS' || estado.corretoras.some(c => c.id === atualListaInd)) filtroListaInd.value = atualListaInd;
     }
@@ -1664,9 +1757,190 @@
       renderizarTabela(lancamentosDetalhados);
       atualizarPreviaComparacao();
 
-      if (abaAtiva === 'detalhes_individuais') {
+      if (abaAtiva === 'mes_exercicio') {
+        renderizarAbaMesExercicio(lancamentosDetalhados);
+      } else if (abaAtiva === 'detalhes_individuais') {
         renderizarAbaDetalhesIndividuais(lancamentosDetalhados);
       }
+    }
+
+    function renderizarAbaMesExercicio(listaDetalhadaBase = null) {
+      const detalhados = listaDetalhadaBase || processarComparativos().lancamentosDetalhados;
+      const hoje = new Date();
+      const anoAtual = String(hoje.getFullYear());
+      const mesAtual = String(hoje.getMonth() + 1).padStart(2, '0');
+      const prefixoMes = `${anoAtual}-${mesAtual}`;
+      const rotuloCompetencia = `${mesAtual}/${anoAtual}`;
+
+      const lancamentosMes = detalhados
+        .filter(l => (l.data || '').startsWith(prefixoMes))
+        .sort((a, b) => a.data.localeCompare(b.data) || (a.criadoEm || 0) - (b.criadoEm || 0));
+
+      let saldoAntesMes = 0;
+      let saldoAtualMes = 0;
+      if (lancamentosMes.length > 0) {
+        saldoAntesMes = lancamentosMes[0].saldoAntes;
+        let acumulado = saldoAntesMes;
+        lancamentosMes.forEach(item => {
+          acumulado = item.saldoDepois;
+        });
+        saldoAtualMes = acumulado;
+      } else {
+        const anterioresAoMes = detalhados.filter(l => (l.data || '') < `${prefixoMes}-01`);
+        if (anterioresAoMes.length > 0) {
+          saldoAntesMes = anterioresAoMes[anterioresAoMes.length - 1].saldoDepois;
+          saldoAtualMes = saldoAntesMes;
+        }
+      }
+
+      let totalAportes = 0;
+      let totalRendimentos = 0;
+      let totalResgates = 0;
+      lancamentosMes.forEach(item => {
+        if (item.tipo === 'aporte') totalAportes += Number(item.valor || 0);
+        else if (item.tipo === 'rendimento') totalRendimentos += Number(item.valor || 0);
+        else if (item.tipo === 'resgate') totalResgates += Number(item.valor || 0);
+      });
+
+      const resultadoMes = lancamentosMes.length > 0 ? (saldoAtualMes - saldoAntesMes) : 0;
+      const sinal = resultadoMes > 0 ? '+' : '';
+      const pctMes = saldoAntesMes > 0 ? `${sinal}${((resultadoMes / saldoAntesMes) * 100).toFixed(2)}%` : '-';
+      const corResultado = resultadoMes > 0 ? 'text-emerald-700' : (resultadoMes < 0 ? 'text-red-700' : 'text-slate-700');
+
+      document.getElementById('cardResultadoMesValor').textContent = `${sinal}${formatarMoeda(resultadoMes)}`;
+      document.getElementById('cardResultadoMesValor').className = `text-2xl sm:text-3xl font-bold mt-2 ${corResultado}`;
+      document.getElementById('cardResultadoMesPct').textContent = lancamentosMes.length > 0
+        ? `${pctMes} no mês (${rotuloCompetencia})`
+        : `Sem movimentação em ${rotuloCompetencia}`;
+      document.getElementById('cardResultadoMesPct').className = `text-xs font-semibold mt-2 ${corResultado}`;
+
+      document.getElementById('cardSaldoInicioMes').textContent = formatarMoeda(saldoAntesMes);
+      document.getElementById('cardCompetenciaMes').textContent = `Competência ${rotuloCompetencia}`;
+      document.getElementById('cardSaldoAtualMes').textContent = formatarMoeda(saldoAtualMes);
+      document.getElementById('cardQtdLancamentosMes').textContent = `${lancamentosMes.length} lançamento(s) em ${rotuloCompetencia}`;
+      document.getElementById('cardFluxoMes').textContent = `Aportes: ${formatarMoeda(totalAportes)}`;
+      document.getElementById('cardFluxoMesSecundario').textContent = `Rend.: ${formatarMoeda(totalRendimentos)} · Resg.: ${formatarMoeda(totalResgates)}`;
+      document.getElementById('tituloGraficoMes').textContent = `Evolução no Mês em Exercício (${rotuloCompetencia})`;
+
+      const ctxMes = document.getElementById('graficoMesExercicio').getContext('2d');
+      const msgSemDadosMes = document.getElementById('msgSemDadosMes');
+      if (chartMesInstance) chartMesInstance.destroy();
+
+      if (lancamentosMes.length === 0) {
+        msgSemDadosMes.classList.remove('hidden');
+      } else {
+        msgSemDadosMes.classList.add('hidden');
+        const porDataMes = {};
+        lancamentosMes.forEach(item => {
+          porDataMes[item.data] = item.saldoDepois;
+        });
+        const datasMes = Object.keys(porDataMes).sort();
+
+        chartMesInstance = new Chart(ctxMes, {
+          type: 'line',
+          data: {
+            labels: datasMes.map(d => formatarDataBR(d)),
+            datasets: [{
+              label: `Saldo em ${rotuloCompetencia} (R$)`,
+              data: datasMes.map(d => porDataMes[d]),
+              borderColor: '#1e3a8a',
+              backgroundColor: 'rgba(30, 58, 138, 0.08)',
+              borderWidth: 2.5,
+              pointRadius: 4,
+              pointBackgroundColor: '#1e3a8a',
+              fill: true,
+              tension: 0.25
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (context) => ` ${formatarMoeda(context.raw)}`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#475569', font: { size: 11 } } },
+              y: {
+                grid: { color: '#e2e8f0' },
+                ticks: { color: '#475569', font: { size: 11 }, callback: (v) => formatarMoeda(v) }
+              }
+            }
+          }
+        });
+      }
+
+      const tbodyMes = document.getElementById('tabelaHistoricoMes');
+      const filtroMes = document.getElementById('filtroHistoricoMes').value;
+      const subtituloMes = document.getElementById('subtituloFiltroMes');
+
+      const mapa = {};
+      estado.corretoras.forEach(c => mapa[c.id] = c);
+
+      let listaTabela = [...lancamentosMes].sort((a, b) => b.data.localeCompare(a.data) || (b.criadoEm || 0) - (a.criadoEm || 0));
+      if (filtroMes !== 'TODAS') {
+        listaTabela = listaTabela.filter(l => l.corretoraId === filtroMes);
+        subtituloMes.textContent = `Competência ${rotuloCompetencia} · ${mapa[filtroMes]?.nome || filtroMes} (${listaTabela.length} registros)`;
+      } else {
+        subtituloMes.textContent = `Competência ${rotuloCompetencia} (${listaTabela.length} registros)`;
+      }
+
+      if (listaTabela.length === 0) {
+        tbodyMes.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-sm">Nenhum registro no mês em exercício (${rotuloCompetencia}).</td></tr>`;
+        return;
+      }
+
+      const badges = {
+        saldo_atual: '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">Saldo do Dia</span>',
+        saldo_detalhado: '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Saldo Detalhado</span>',
+        aporte: '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">Aporte</span>',
+        rendimento: '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Rendimento</span>',
+        resgate: '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-red-50 text-red-700 border border-red-200">Resgate</span>'
+      };
+
+      tbodyMes.innerHTML = listaTabela.map(item => {
+        const corr = mapa[item.corretoraId] || { nome: 'Removida', cor: '#64748b' };
+        const diff = item.variacaoItem || 0;
+        const sin = diff > 0 ? '+' : '';
+        const corDiff = diff > 0 ? 'text-emerald-700' : (diff < 0 ? 'text-red-700' : 'text-slate-500');
+
+        let textoDetalhes = item.obs || '';
+        if (Array.isArray(item.detalhes) && item.detalhes.length > 0) {
+          const resumoItens = item.detalhes.map(d => `${d.categoria}: ${formatarMoeda(d.valor)}`).join(' | ');
+          textoDetalhes = textoDetalhes
+            ? `${textoDetalhes} — <span class="text-xs text-slate-500">${resumoItens}</span>`
+            : `<span class="text-xs text-slate-600">${resumoItens}</span>`;
+        }
+        if (!textoDetalhes) textoDetalhes = '-';
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-3 text-slate-700 font-medium whitespace-nowrap">${formatarDataBR(item.data)}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <div class="flex items-center gap-2">
+                ${renderizarBadgeIcone(corr, 'w-7 h-7')}
+                <button onclick="abrirDetalheLancamentoIndividual('${item.id}')" class="font-semibold text-slate-800 hover:text-blue-800 hover:underline text-left">
+                  ${corr.nome}
+                </button>
+              </div>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">${badges[item.tipo] || item.tipo}</td>
+            <td class="py-3 px-3 text-right text-slate-500 whitespace-nowrap">${formatarMoeda(item.saldoAntes)}</td>
+            <td class="py-3 px-3 text-right font-bold text-slate-900 whitespace-nowrap">${formatarMoeda(isTipoSaldoTotal(item.tipo) ? item.saldoDepois : item.valor)}</td>
+            <td class="py-3 px-3 text-right font-semibold whitespace-nowrap ${corDiff}">${sin}${formatarMoeda(diff)}</td>
+            <td class="py-3 px-3 text-slate-600">${textoDetalhes}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              <button onclick="abrirModalEditarLancamento('${item.id}')" class="text-blue-700 hover:text-blue-900 text-xs font-semibold px-2 py-1">Editar</button>
+              <button onclick="abrirDetalheLancamentoIndividual('${item.id}')" class="text-slate-600 hover:text-slate-900 text-xs font-semibold px-1.5 py-1">Detalhes</button>
+              <button onclick="excluirLancamento('${item.id}')" class="text-slate-400 hover:text-red-600 text-xs font-medium px-1.5 py-1">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function renderizarGraficoEvolucao(serieEvolucao) {
