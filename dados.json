@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-05T09:50:53.961Z",
+  "atualizadoEm": "2026-12-05T09:53:25.893Z",
   "corretoras": [
     {
       "id": "xp",
@@ -477,6 +477,33 @@
       "data": "2026-12-05",
       "obs": "",
       "criadoEm": 1796464253961
+    },
+    {
+      "id": "tx_1796464405893",
+      "corretoraId": "nu_invest_4677",
+      "tipo": "saldo_detalhado",
+      "valor": 43365.38,
+      "data": "2026-12-05",
+      "obs": "",
+      "criadoEm": 1796464405893,
+      "detalhes": [
+        {
+          "categoria": "Fundos de Investimento",
+          "valor": 36421.21
+        },
+        {
+          "categoria": "Renda Fixa",
+          "valor": 5195.78
+        },
+        {
+          "categoria": "Bolsa de Valores",
+          "valor": 1667.69
+        },
+        {
+          "categoria": "Tesouro Direto",
+          "valor": 80.7
+        }
+      ]
     }
   ]
 }
