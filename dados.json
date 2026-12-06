@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-06T13:58:05.443Z",
+  "atualizadoEm": "2026-12-06T13:58:50.208Z",
   "corretoras": [
     {
       "id": "xp",
@@ -540,6 +540,15 @@
       "data": "2026-12-06",
       "obs": "",
       "criadoEm": 1796565485443
+    },
+    {
+      "id": "tx_1796565530208",
+      "corretoraId": "nubank_turbo",
+      "tipo": "saldo_atual",
+      "valor": 10409.61,
+      "data": "2026-12-06",
+      "obs": "",
+      "criadoEm": 1796565530208
     }
   ]
 }
