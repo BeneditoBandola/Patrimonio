@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-08T07:35:10.000Z",
+  "atualizadoEm": "2026-12-08T07:38:06.000Z",
   "corretoras": [
     {
       "id": "xp",
@@ -675,6 +675,24 @@
           "valor": 80.69
         }
       ]
+    },
+    {
+      "id": "tx_1796715486359",
+      "corretoraId": "cripto",
+      "tipo": "saldo_atual",
+      "valor": 297.02,
+      "data": "2026-12-05",
+      "obs": "",
+      "criadoEm": 1796715486359
+    },
+    {
+      "id": "tx_1796715486360",
+      "corretoraId": "c6",
+      "tipo": "saldo_atual",
+      "valor": 12951.08,
+      "data": "2026-12-06",
+      "obs": "",
+      "criadoEm": 1796715486360
     }
   ]
 }
