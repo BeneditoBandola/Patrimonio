@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-08T07:27:06.000Z",
+  "atualizadoEm": "2026-12-08T07:35:10.000Z",
   "corretoras": [
     {
       "id": "xp",
@@ -603,6 +603,78 @@
       "data": "2026-12-08",
       "obs": "",
       "criadoEm": 1796714826420
+    },
+    {
+      "id": "tx_1796715310946",
+      "corretoraId": "nubank",
+      "tipo": "saldo_atual",
+      "valor": 55762.18,
+      "data": "2026-12-08",
+      "obs": "",
+      "criadoEm": 1796715310946
+    },
+    {
+      "id": "tx_1796715310947",
+      "corretoraId": "nubank_turbo",
+      "tipo": "saldo_atual",
+      "valor": 10414.58,
+      "data": "2026-12-08",
+      "obs": "",
+      "criadoEm": 1796715310947
+    },
+    {
+      "id": "tx_1796715310948",
+      "corretoraId": "c6",
+      "tipo": "saldo_atual",
+      "valor": 12957.87,
+      "data": "2026-12-08",
+      "obs": "",
+      "criadoEm": 1796715310948
+    },
+    {
+      "id": "tx_1796715310949",
+      "corretoraId": "rico",
+      "tipo": "saldo_atual",
+      "valor": 12750.65,
+      "data": "2026-12-08",
+      "obs": "",
+      "criadoEm": 1796715310949
+    },
+    {
+      "id": "tx_1796715310950",
+      "corretoraId": "cripto",
+      "tipo": "saldo_atual",
+      "valor": 289.87,
+      "data": "2026-12-08",
+      "obs": "",
+      "criadoEm": 1796715310950
+    },
+    {
+      "id": "tx_1796715310951",
+      "corretoraId": "nu_invest_4677",
+      "tipo": "saldo_detalhado",
+      "valor": 43401.46,
+      "data": "2026-12-08",
+      "obs": "",
+      "criadoEm": 1796715310951,
+      "detalhes": [
+        {
+          "categoria": "Fundos de Investimento",
+          "valor": 36438.87
+        },
+        {
+          "categoria": "Renda Fixa",
+          "valor": 5200.37
+        },
+        {
+          "categoria": "Bolsa de Valores",
+          "valor": 1681.53
+        },
+        {
+          "categoria": "Tesouro Direto",
+          "valor": 80.69
+        }
+      ]
     }
   ]
 }
