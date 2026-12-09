@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-08T07:38:06.000Z",
+  "atualizadoEm": "2026-12-09T07:08:04.000Z",
   "corretoras": [
     {
       "id": "xp",
@@ -693,6 +693,87 @@
       "data": "2026-12-06",
       "obs": "",
       "criadoEm": 1796715486360
+    },
+    {
+      "id": "tx_1796800084128",
+      "corretoraId": "xp",
+      "tipo": "saldo_atual",
+      "valor": 107564.48,
+      "data": "2026-12-09",
+      "obs": "",
+      "criadoEm": 1796800084128
+    },
+    {
+      "id": "tx_1796800084129",
+      "corretoraId": "nubank",
+      "tipo": "saldo_atual",
+      "valor": 55786.14,
+      "data": "2026-12-09",
+      "obs": "",
+      "criadoEm": 1796800084129
+    },
+    {
+      "id": "tx_1796800084130",
+      "corretoraId": "nubank_turbo",
+      "tipo": "saldo_atual",
+      "valor": 10419.56,
+      "data": "2026-12-09",
+      "obs": "",
+      "criadoEm": 1796800084130
+    },
+    {
+      "id": "tx_1796800084131",
+      "corretoraId": "c6",
+      "tipo": "saldo_atual",
+      "valor": 12964.74,
+      "data": "2026-12-09",
+      "obs": "",
+      "criadoEm": 1796800084131
+    },
+    {
+      "id": "tx_1796800084132",
+      "corretoraId": "rico",
+      "tipo": "saldo_atual",
+      "valor": 12750.65,
+      "data": "2026-12-09",
+      "obs": "",
+      "criadoEm": 1796800084132
+    },
+    {
+      "id": "tx_1796800084133",
+      "corretoraId": "cripto",
+      "tipo": "saldo_atual",
+      "valor": 294.0,
+      "data": "2026-12-09",
+      "obs": "",
+      "criadoEm": 1796800084133
+    },
+    {
+      "id": "tx_1796800084134",
+      "corretoraId": "nu_invest_4677",
+      "tipo": "saldo_detalhado",
+      "valor": 43411.85,
+      "data": "2026-12-09",
+      "obs": "",
+      "criadoEm": 1796800084134,
+      "detalhes": [
+        {
+          "categoria": "Fundos de Investimento",
+          "valor": 36453.47
+        },
+        {
+          "categoria": "Renda Fixa",
+          "valor": 5202.34
+        },
+        {
+          "categoria": "Bolsa de Valores",
+          "valor": 1675.37
+        },
+        {
+          "categoria": "Tesouro Direto",
+          "valor": 80.67
+        }
+      ]
     }
   ]
 }
