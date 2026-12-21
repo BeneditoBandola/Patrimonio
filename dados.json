@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-19T08:52:48.000Z",
+  "atualizadoEm": "2026-12-21T18:34:47.371Z",
   "corretoras": [
     {
       "id": "xp",
@@ -1422,6 +1422,15 @@
           "valor": 81.51
         }
       ]
+    },
+    {
+      "id": "tx_1797878087371",
+      "corretoraId": "nubank",
+      "tipo": "aporte",
+      "valor": 1000,
+      "data": "2026-12-21",
+      "obs": "",
+      "criadoEm": 1797878087371
     }
   ]
 }
