@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-24T14:22:39.103607Z",
+  "atualizadoEm": "2026-12-26T08:16:13.669950Z",
   "corretoras": [
     {
       "id": "xp",
@@ -1674,6 +1674,87 @@
       "data": "2026-12-24",
       "obs": "",
       "criadoEm": 1798122159109
+    },
+    {
+      "id": "tx_1798272973669",
+      "corretoraId": "xp",
+      "tipo": "saldo_atual",
+      "valor": 108370.79,
+      "data": "2026-12-26",
+      "obs": "",
+      "criadoEm": 1798272973669
+    },
+    {
+      "id": "tx_1798272973670",
+      "corretoraId": "nubank",
+      "tipo": "saldo_atual",
+      "valor": 57343.14,
+      "data": "2026-12-26",
+      "obs": "",
+      "criadoEm": 1798272973670
+    },
+    {
+      "id": "tx_1798272973671",
+      "corretoraId": "nubank_turbo",
+      "tipo": "saldo_atual",
+      "valor": 10479.51,
+      "data": "2026-12-26",
+      "obs": "",
+      "criadoEm": 1798272973671
+    },
+    {
+      "id": "tx_1798272973672",
+      "corretoraId": "nu_invest_4677",
+      "tipo": "saldo_detalhado",
+      "valor": 43801.98,
+      "data": "2026-12-26",
+      "obs": "",
+      "criadoEm": 1798272973672,
+      "detalhes": [
+        {
+          "categoria": "Fundos de Investimento",
+          "valor": 36673.47
+        },
+        {
+          "categoria": "Renda Fixa",
+          "valor": 5233.37
+        },
+        {
+          "categoria": "Bolsa de Valores",
+          "valor": 1813.23
+        },
+        {
+          "categoria": "Tesouro Direto",
+          "valor": 81.91
+        }
+      ]
+    },
+    {
+      "id": "tx_1798272973673",
+      "corretoraId": "cripto",
+      "tipo": "saldo_atual",
+      "valor": 302.23,
+      "data": "2026-12-26",
+      "obs": "",
+      "criadoEm": 1798272973673
+    },
+    {
+      "id": "tx_1798272973674",
+      "corretoraId": "c6",
+      "tipo": "saldo_atual",
+      "valor": 13010.42,
+      "data": "2026-12-26",
+      "obs": "",
+      "criadoEm": 1798272973674
+    },
+    {
+      "id": "tx_1798272973675",
+      "corretoraId": "rico",
+      "tipo": "saldo_atual",
+      "valor": 12520.27,
+      "data": "2026-12-26",
+      "obs": "",
+      "criadoEm": 1798272973675
     }
   ]
 }
