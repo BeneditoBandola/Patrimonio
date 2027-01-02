@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-31T11:15:11Z",
+  "atualizadoEm": "2027-01-02T13:45:46Z",
   "corretoras": [
     {
       "id": "xp",
@@ -1984,6 +1984,87 @@
         {
           "categoria": "Fundos de Investimento",
           "valor": 36729.94
+        },
+        {
+          "categoria": "Renda Fixa",
+          "valor": 5244.29
+        },
+        {
+          "categoria": "Bolsa de Valores",
+          "valor": 1787.34
+        },
+        {
+          "categoria": "Tesouro Direto",
+          "valor": 82.23
+        }
+      ]
+    },
+    {
+      "id": "tx_1798897555390",
+      "corretoraId": "xp",
+      "tipo": "saldo_atual",
+      "valor": 108586.86,
+      "data": "2027-01-02",
+      "obs": "",
+      "criadoEm": 1798897555390
+    },
+    {
+      "id": "tx_1798897555391",
+      "corretoraId": "nubank",
+      "tipo": "saldo_atual",
+      "valor": 57443.0,
+      "data": "2027-01-02",
+      "obs": "",
+      "criadoEm": 1798897555391
+    },
+    {
+      "id": "tx_1798897555392",
+      "corretoraId": "nubank_turbo",
+      "tipo": "saldo_atual",
+      "valor": 10499.59,
+      "data": "2027-01-02",
+      "obs": "",
+      "criadoEm": 1798897555392
+    },
+    {
+      "id": "tx_1798897555393",
+      "corretoraId": "cripto",
+      "tipo": "saldo_atual",
+      "valor": 292.71,
+      "data": "2027-01-02",
+      "obs": "",
+      "criadoEm": 1798897555393
+    },
+    {
+      "id": "tx_1798897555394",
+      "corretoraId": "c6",
+      "tipo": "saldo_atual",
+      "valor": 13037.84,
+      "data": "2027-01-02",
+      "obs": "",
+      "criadoEm": 1798897555394
+    },
+    {
+      "id": "tx_1798897555395",
+      "corretoraId": "rico",
+      "tipo": "saldo_atual",
+      "valor": 12594.35,
+      "data": "2027-01-02",
+      "obs": "",
+      "criadoEm": 1798897555395
+    },
+    {
+      "id": "tx_1798897555400",
+      "corretoraId": "nu_invest_4677",
+      "tipo": "saldo_detalhado",
+      "valor": 43864.41,
+      "data": "2027-01-02",
+      "obs": "",
+      "criadoEm": 1798897555400,
+      "detalhes": [
+        {
+          "categoria": "Fundos de Investimento",
+          "valor": 36750.55
         },
         {
           "categoria": "Renda Fixa",
